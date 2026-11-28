@@ -8479,3 +8479,65 @@ init();
 </script>
 </body>
 </html>
+
+
+/* Mobile profile layout fixes — prevent icon/title collisions and nav overlap */
+#settingsModal #setData > .set-row:not(:first-child) {
+  position:relative;
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  padding:16px 16px 16px 62px !important;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:7px;
+}
+#settingsModal #setData > .set-row:not(:first-child)::before {
+  top:16px;
+  left:14px;
+}
+#settingsModal #setData > .set-row:not(:first-child) > .set-label {
+  display:block;
+  width:100%;
+  min-width:0;
+  margin:0 0 2px;
+  line-height:1.35;
+  overflow-wrap:anywhere;
+}
+#settingsModal #setData > .set-row:not(:first-child) > div,
+#settingsModal #setData > .set-row:not(:first-child) > input,
+#settingsModal #setData > .set-row:not(:first-child) > textarea,
+#settingsModal #setData > .set-row:not(:first-child) > button {
+  max-width:100%;
+  min-width:0;
+  box-sizing:border-box;
+}
+#settingsModal #setData #aliasBox {width:100%;min-width:0}
+#settingsModal #setData #aliasBox .tg-row {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#settingsModal #setData #aliasBox .tg-txt {min-width:0;overflow-wrap:anywhere}
+#settingsModal #setData #aliasBox > div:last-child {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#settingsModal #setData #aliasInput {min-width:0;width:100%;flex:1 1 180px}
+#settingsModal #setData > .set-row:nth-child(3) textarea {min-height:84px;resize:vertical}
+#settingsModal #setData > .set-row:nth-child(5) input[type="date"] {width:100%}
+#settingsModal .modal.set-page {
+  padding-bottom:calc(150px + env(safe-area-inset-bottom,0px)) !important;
+}
+#settingsModal .set-page > div[id^="set"]:not(#setMain) {
+  padding-bottom:calc(150px + env(safe-area-inset-bottom,0px)) !important;
+}
+#settingsModal .set-page > #setMain {
+  padding-bottom:calc(150px + env(safe-area-inset-bottom,0px)) !important;
+}
+@media (max-width:640px) {
+  #settingsModal #setData > .set-row:not(:first-child) {
+    padding:15px 14px 15px 60px !important;
+    border-radius:18px !important;
+  }
+  #settingsModal #setData > .set-row:not(:first-child)::before {
+    left:13px;
+    top:15px;
+  }
+  #settingsModal .set-topbar {z-index:20}
+  #settingsModal .modal.set-page {overscroll-behavior-y:contain}
+}
