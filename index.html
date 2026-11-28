@@ -1849,6 +1849,402 @@ body::after {
 /* Уведомления: карточки как в «Данных и памяти» */
 #setNotifs .set-row { background: linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.03)); border: 1px solid rgba(255,255,255,.08); border-radius: 22px; padding: 16px; margin: 12px 0; box-shadow: 0 20px 40px -30px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.06); }
 #setNotifs .set-label { font-size: 16px; font-weight: 750; letter-spacing: -.2px; }
+/* ══ Moonlit Soft Glass — settings refresh ══ */
+#settingsModal { background:rgba(4,5,14,.78); }
+#settingsModal .modal.set-page {
+  background:
+    radial-gradient(ellipse at 92% 0%, rgba(116,83,255,.19), transparent 34%),
+    radial-gradient(ellipse at 0% 48%, rgba(91,127,255,.10), transparent 38%),
+    linear-gradient(180deg,#0b0b16 0%,#090a12 100%) !important;
+  color:#f2f1ff;
+}
+#settingsModal .set-topbar {
+  background:rgba(12,13,27,.76);
+  border-bottom:1px solid rgba(177,160,255,.14);
+  box-shadow:0 8px 30px rgba(0,0,0,.18);
+  backdrop-filter:blur(24px) saturate(170%);
+  -webkit-backdrop-filter:blur(24px) saturate(170%);
+}
+#settingsModal .set-topbar .st-title {font-size:18px;font-weight:650;letter-spacing:-.35px;color:#f5f2ff}
+#settingsModal .set-topbar button {color:#b4a1ff}
+#settingsModal .set-page > #setMain {max-width:760px;margin:0 auto;padding:18px 18px calc(48px + env(safe-area-inset-bottom,0px))}
+#settingsModal .set-profile {
+  position:relative;overflow:hidden;isolation:isolate;
+  min-height:158px;margin:8px 0 16px;padding:22px 18px 18px;
+  border:1px solid rgba(178,157,255,.24);border-radius:26px;
+  background:linear-gradient(135deg,rgba(117,91,255,.19),rgba(255,255,255,.045) 58%,rgba(67,75,150,.13));
+  box-shadow:0 18px 44px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.12);
+}
+#settingsModal .set-profile:before {
+  content:"";position:absolute;z-index:-1;width:210px;height:210px;right:-90px;top:-125px;border-radius:50%;
+  background:rgba(137,105,255,.28);filter:blur(35px);pointer-events:none;
+}
+#settingsModal .set-av {width:82px;height:82px;border:2px solid rgba(190,166,255,.85);box-shadow:0 0 0 5px rgba(133,99,255,.12),0 0 28px rgba(123,91,255,.3)}
+#settingsModal .set-av:after {background:linear-gradient(135deg,#9b78ff,#6845df);border:2px solid #111120}
+#settingsModal .set-name {font-size:21px;letter-spacing:-.4px;margin-top:3px}
+#settingsModal .set-username {font-size:13px;color:#a6a2c6}
+#settingsModal .set-plus-card {
+  width:100%;min-height:88px;margin:0 0 22px;padding:15px 16px;
+  display:flex;align-items:center;gap:14px;text-align:left;color:#fff;
+  border:1px solid rgba(166,132,255,.5);border-radius:22px;cursor:pointer;font:inherit;
+  background:linear-gradient(110deg,rgba(111,75,235,.35),rgba(29,23,61,.94) 58%,rgba(90,57,177,.32));
+  box-shadow:0 10px 32px rgba(83,51,190,.18),inset 0 1px 0 rgba(255,255,255,.18);
+  transition:transform .18s ease,box-shadow .2s ease;
+}
+#settingsModal .set-plus-card:active {transform:scale(.985)}
+#settingsModal .set-plus-star {width:46px;height:46px;display:grid;place-items:center;flex:0 0 46px;border-radius:15px;background:linear-gradient(145deg,#a58aff,#6847df);font-size:27px;box-shadow:0 6px 20px rgba(124,83,255,.35)}
+#settingsModal .set-plus-copy {display:flex;flex-direction:column;gap:5px;flex:1;min-width:0}
+#settingsModal .set-plus-copy strong {font-size:16px;font-weight:700}
+#settingsModal .set-plus-copy small {font-size:12px;color:#c0b5ed;line-height:1.35}
+#settingsModal .set-plus-action {display:flex;align-items:center;gap:5px;padding:9px 12px;border-radius:999px;background:rgba(161,128,255,.2);border:1px solid rgba(197,177,255,.3);font-size:12px;white-space:nowrap}
+#settingsModal .set-plus-action b {font-size:19px;font-weight:400;line-height:12px}
+#settingsModal .set-group {
+  margin:12px 0 16px;padding:4px 0;overflow:hidden;border-radius:21px;
+  background:linear-gradient(135deg,rgba(255,255,255,.075),rgba(255,255,255,.025));
+  border:1px solid rgba(173,161,255,.13);
+  box-shadow:0 12px 30px rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.055);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+#settingsModal .set-item {
+  min-height:62px;padding:12px 16px;gap:14px;
+  border-bottom:1px solid rgba(255,255,255,.055);
+  color:#f0efff;font-size:15px;font-weight:520;
+  transition:background .18s ease,transform .15s ease;
+}
+#settingsModal .set-item:hover {background:rgba(143,115,255,.09)}
+#settingsModal .set-item:active {background:rgba(143,115,255,.16);transform:scale(.995)}
+#settingsModal .set-ico {
+  width:38px;height:38px;border-radius:13px;flex:0 0 38px;
+  background:linear-gradient(145deg,rgba(154,125,255,.34),rgba(95,75,173,.19)) !important;
+  color:#c8baff !important;border:1px solid rgba(187,167,255,.2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+}
+#settingsModal .set-ico svg {stroke:#d9ceff}
+#settingsModal .set-txt {line-height:1.35}
+#settingsModal .set-chev {color:#a998e8;font-size:25px;font-weight:300}
+#settingsModal .set-logout {border-radius:15px;background:rgba(239,68,68,.13);border:1px solid rgba(255,100,100,.2)}
+#settingsModal .set-page input,
+#settingsModal .set-page textarea,
+#settingsModal .set-page select {accent-color:#9274ff}
+@media (min-width:641px) {
+  #settingsModal .set-page > #setMain {padding-top:26px}
+  #settingsModal .set-profile {min-height:176px}
+  #settingsModal .set-plus-card:hover {box-shadow:0 14px 38px rgba(103,72,225,.28),inset 0 1px 0 rgba(255,255,255,.2)}
+}
+@media (max-width:640px) {
+  #settingsModal .set-page > #setMain {padding-left:16px;padding-right:16px}
+  #settingsModal .set-profile {border-radius:23px}
+  #settingsModal .set-item {min-height:60px;padding:11px 13px;font-size:14px}
+  #settingsModal .set-ico {width:36px;height:36px;flex-basis:36px;border-radius:12px}
+  #settingsModal .set-plus-card {gap:11px;padding:13px}
+  #settingsModal .set-plus-star {width:42px;height:42px;flex-basis:42px}
+}
+@media (prefers-reduced-motion:reduce) {
+  #settingsModal .set-item,#settingsModal .set-plus-card {transition:none}
+}
+
+
+/* Consistent Soft Glass treatment for settings subpages and language picker */
+#settingsModal .set-row {border-radius:17px;border:1px solid rgba(173,161,255,.12);background:rgba(255,255,255,.035);color:#f0efff}
+#settingsModal .set-label {color:#bdb5e6;font-weight:650;letter-spacing:.1px}
+#settingsModal #setLanguage .set-row {padding:16px !important;gap:10px !important}
+#settingsModal #setLanguage .set-item {border:1px solid rgba(173,161,255,.14);border-radius:15px;background:rgba(255,255,255,.045)}
+#settingsModal #setLanguage .set-item:active {background:rgba(143,115,255,.18)}
+#settingsModal #setLanguage .set-chev {color:#c5b3ff}
+
+
+
+/* Moonlit Soft Glass — unified settings subpages */
+#settingsModal .set-page {
+  background:
+    radial-gradient(520px 260px at 100% 0%,rgba(139,131,255,.105),transparent 65%),
+    radial-gradient(420px 260px at 0% 100%,rgba(91,127,255,.07),transparent 65%),
+    #0d1019;
+  border:1px solid rgba(188,178,255,.13);
+  box-shadow:0 28px 90px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,255,255,.035);
+}
+#settingsModal .set-topbar {
+  min-height:58px;padding:12px 16px;
+  background:rgba(13,16,25,.78);
+  border-bottom:1px solid rgba(255,255,255,.065);
+  backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+}
+#settingsModal .st-title {font-size:17px;font-weight:720;letter-spacing:-.25px}
+#settingsModal #setBack {
+  border:1px solid rgba(174,163,255,.18);border-radius:999px;
+  background:rgba(255,255,255,.055);color:#d9d4ff;
+  padding:7px 12px;font:600 13px inherit;
+}
+#settingsModal .set-page > div[id^="set"]:not(#setMain) {padding:14px 14px 22px}
+#settingsModal .set-row {
+  display:flex;flex-direction:column;align-items:stretch;gap:8px;
+  margin:0 0 11px;padding:15px 16px!important;
+  border-radius:20px!important;
+  border:1px solid rgba(173,161,255,.13)!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.065),rgba(255,255,255,.025))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 10px 24px rgba(0,0,0,.10);
+}
+#settingsModal .set-label {font-size:13px;font-weight:700;color:#c5bdf0;letter-spacing:.15px}
+#settingsModal .set-row > div:not(.set-label):not(.dm-bar):not(.dm-nums):not(#profPreview) {
+  line-height:1.55;
+}
+#settingsModal .set-row input:not([type="checkbox"]):not([type="color"]),
+#settingsModal .set-row textarea,
+#settingsModal .set-row select {
+  width:100%;min-height:44px;padding:11px 13px!important;
+  border:1px solid rgba(174,163,255,.17)!important;border-radius:13px!important;
+  background:rgba(5,8,16,.58)!important;color:#f2f3fa!important;
+  outline:none;font:inherit;
+}
+#settingsModal .set-row input:focus,
+#settingsModal .set-row textarea:focus,
+#settingsModal .set-row select:focus {border-color:rgba(157,143,255,.7)!important;box-shadow:0 0 0 3px rgba(139,131,255,.12)}
+#settingsModal .set-row input[type="date"] {color-scheme:dark}
+#settingsModal .set-row input[type="color"] {width:48px;height:36px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:transparent}
+#settingsModal .set-row input[type="checkbox"] {accent-color:#9588ff;width:18px;height:18px}
+#settingsModal .set-row .set-logout {
+  min-height:42px;padding:10px 15px!important;border-radius:13px!important;
+  border:1px solid rgba(169,154,255,.23)!important;
+  background:rgba(139,131,255,.12)!important;color:#e5e0ff!important;
+  font:650 13px inherit;cursor:pointer;
+}
+#settingsModal .set-row .set-logout:active {transform:scale(.985)}
+#settingsModal .privacy-row .set-row {padding:4px!important;gap:0}
+#settingsModal .privacy-row .set-item,
+#settingsModal #setLanguage .set-item {
+  min-height:52px;padding:12px 13px!important;border:0!important;
+  border-radius:14px!important;background:transparent!important;
+}
+#settingsModal .privacy-row .set-item + .set-item,
+#settingsModal #setLanguage .set-item + .set-item {border-top:1px solid rgba(255,255,255,.055)!important}
+#settingsModal .privacy-row .set-item:active,
+#settingsModal #setLanguage .set-item:active {background:rgba(139,131,255,.12)!important}
+#settingsModal .pv-val {color:#bcb2ff;font-size:12px;font-weight:650}
+#settingsModal .pv-note {margin:0 8px 13px;color:#858ba2;font-size:12px;line-height:1.5}
+#settingsModal .tg-sec {margin:18px 5px 8px;color:#a9a2d4;font-size:11px;font-weight:800;letter-spacing:1.1px}
+#settingsModal .tg-card {
+  padding:14px;border:1px solid rgba(173,161,255,.13);border-radius:20px;
+  background:linear-gradient(145deg,rgba(255,255,255,.065),rgba(255,255,255,.025));
+}
+#settingsModal .tg-row {gap:12px}
+#settingsModal .tg-ico {border-radius:13px!important}
+#settingsModal .tg-name {font-size:14px;font-weight:700}
+#settingsModal .tg-sub,#settingsModal .tg-foot {color:#8e95aa;font-size:12px;line-height:1.5}
+#settingsModal .tg-red {margin-top:14px;border-radius:13px;padding:11px 14px;background:rgba(239,68,68,.10);border:1px solid rgba(239,68,68,.2);color:#ff9b9b}
+#settingsModal .dm-bar {height:9px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+#settingsModal .dm-fill {height:100%;border-radius:99px;background:linear-gradient(90deg,#6e8dff,#a78bfa)}
+#settingsModal .dm-nums {font-size:12px;color:#9da4ba}
+#settingsModal #setAppearance .ap-preview {margin:0 0 12px;border-radius:22px}
+#settingsModal #setData #profPreview {border:1px solid rgba(173,161,255,.12)}
+#settingsModal #setLanguage .set-row {gap:8px!important}
+#settingsModal #setLanguage .set-label {margin:2px 3px 6px}
+#settingsModal .set-in {animation:setGlassIn .22s ease both}
+@keyframes setGlassIn {from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(max-width:640px) {
+  #settingsModal .set-page {width:100%;max-width:none;max-height:calc(100dvh - env(safe-area-inset-top));border-radius:24px 24px 0 0}
+  #settingsModal .set-page > div[id^="set"]:not(#setMain) {padding:12px 12px calc(22px + env(safe-area-inset-bottom))}
+  #settingsModal .set-row {padding:14px!important;border-radius:18px!important}
+  #settingsModal .set-topbar {padding-left:14px;padding-right:14px}
+}
+@media(min-width:641px) {
+  #settingsModal .set-page {max-width:560px}
+}
+@media(prefers-reduced-motion:reduce) {
+  #settingsModal .set-in {animation:none!important}
+  #settingsModal .set-row .set-logout {transition:none!important}
+}
+
+
+
+/* Moonlit Soft Glass — chats, stories, contacts and calls */
+:root {
+  --bg:#090b12;--bg2:#111522;--bg3:#191e2d;
+  --sidebar:#0c101a;--sidebar-hover:rgba(255,255,255,.055);
+  --sidebar-active:rgba(139,131,255,.14);
+  --sidebar-fg:#f2f3fa;--sidebar-muted:#9299ad;
+  --fg:#f2f3fa;--fg2:#9299ad;--accent:#8b83ff;--accent-fg:#fff;
+  --bubble-out:#746cf0;--bubble-in:#191e2d;
+  --border:rgba(184,177,255,.12);--input-bg:#151a28;
+}
+#app {background:radial-gradient(800px 460px at 0% 0%,rgba(139,131,255,.075),transparent 65%),#090b12}
+#sidebar {
+  background:linear-gradient(180deg,rgba(17,21,34,.97),rgba(10,13,22,.98))!important;
+  border-right:1px solid rgba(184,177,255,.12)!important;
+  box-shadow:12px 0 42px rgba(0,0,0,.12);
+}
+.sidebar-top {padding:17px 16px 13px}
+.sidebar-logo {letter-spacing:-.7px;font-weight:800}
+.sidebar-logo span {color:#b6a5ff}
+.s-btn {
+  width:40px;height:40px;border-radius:14px!important;
+  border:1px solid rgba(184,177,255,.15)!important;
+  background:rgba(255,255,255,.055)!important;
+  color:#e7e4ff!important;transition:background .18s,transform .18s;
+}
+.s-btn:active {transform:scale(.96)}
+.search-row {padding:8px 14px 12px}
+.search-wrap {
+  border:1px solid rgba(184,177,255,.13)!important;
+  border-radius:15px!important;background:rgba(255,255,255,.045)!important;
+  min-height:43px;transition:border-color .18s,background .18s;
+}
+.search-wrap:focus-within {border-color:rgba(159,148,255,.55)!important;background:rgba(139,131,255,.07)!important}
+.search-input {font-size:13px!important;color:#f2f3fa!important}
+.search-input::placeholder {color:#81899e!important}
+.folder-tabs {padding:0 12px 10px;gap:6px}
+.ftab {
+  border:1px solid rgba(184,177,255,.12)!important;border-radius:999px!important;
+  background:rgba(255,255,255,.035)!important;color:#aab0c2!important;
+  padding:7px 12px!important;font-size:12px!important;transition:all .18s;
+}
+.ftab.active {background:rgba(139,131,255,.18)!important;border-color:rgba(159,148,255,.35)!important;color:#e8e4ff!important}
+.section-label {padding:7px 17px 2px;color:#777f96!important;letter-spacing:1px;font-size:10px!important}
+.stories-strip {
+  gap:12px!important;padding:12px 14px 10px!important;
+  border-bottom:1px solid rgba(184,177,255,.07);
+}
+.story-bub {width:64px!important;gap:6px!important;color:#aeb4c7!important;font-size:11px!important}
+.story-ring {
+  width:58px!important;height:58px!important;padding:2px!important;
+  background:linear-gradient(135deg,#8b83ff,#b6a5ff 55%,#5b7fff)!important;
+  box-shadow:0 0 0 1px rgba(182,165,255,.1),0 5px 18px rgba(139,131,255,.12);
+}
+.story-ring > div {border:2px solid #101421!important;background-color:#1b2030!important}
+.chat-list {padding:8px 9px 16px!important;scrollbar-width:thin}
+.chat-item {
+  gap:12px!important;padding:11px 10px!important;margin:2px 0!important;
+  border:1px solid transparent;border-radius:17px!important;
+  transition:background .18s,border-color .18s,transform .18s!important;
+}
+.chat-item:hover {background:rgba(255,255,255,.045)!important;border-color:rgba(184,177,255,.07)}
+.chat-item.active {background:linear-gradient(100deg,rgba(139,131,255,.16),rgba(139,131,255,.07))!important;border-color:rgba(159,148,255,.16)!important}
+.chat-item:active {transform:scale(.992)}
+.chat-item .av-img {width:46px!important;height:46px!important;border:1px solid rgba(255,255,255,.09);box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.chat-name {font-size:13.5px!important;font-weight:680!important;color:#f1f2fa!important}
+.chat-prev {font-size:12px!important;color:#9299ad!important;margin-top:3px!important}
+.chat-time {color:#7e879d!important}
+.chat-badge {background:#8b83ff!important;box-shadow:0 2px 9px rgba(139,131,255,.25)}
+.sidebar-bottom {
+  border-top:1px solid rgba(184,177,255,.09)!important;
+  background:rgba(255,255,255,.018)!important;padding:12px 14px!important;
+}
+.my-av {border:1px solid rgba(184,177,255,.18);box-shadow:0 3px 12px rgba(0,0,0,.2)}
+.tab-bar {
+  padding:9px 12px calc(9px + env(safe-area-inset-bottom))!important;
+  background:rgba(12,15,25,.82)!important;
+  border-top:1px solid rgba(184,177,255,.12)!important;
+  backdrop-filter:blur(26px) saturate(145%)!important;
+  -webkit-backdrop-filter:blur(26px) saturate(145%)!important;
+}
+.tab-pill {
+  border:1px solid rgba(184,177,255,.13)!important;
+  border-radius:22px!important;padding:5px!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025))!important;
+  box-shadow:0 8px 28px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.05)!important;
+}
+.tab-bar .tab-btn {
+  min-height:54px!important;border-radius:16px!important;
+  color:#8f97ad!important;font-size:10px!important;font-weight:650!important;
+  gap:4px!important;transition:all .2s ease!important;
+}
+.tab-bar .tab-btn svg {width:21px!important;height:21px!important;opacity:.88}
+.tab-bar .tab-btn.active {
+  color:#e8e4ff!important;background:linear-gradient(145deg,rgba(139,131,255,.22),rgba(139,131,255,.10))!important;
+  box-shadow:inset 0 0 0 1px rgba(174,163,255,.15),0 3px 12px rgba(0,0,0,.12);
+}
+.tab-bar .tab-search {
+  border:1px solid rgba(184,177,255,.15)!important;
+  background:rgba(255,255,255,.06)!important;color:#d9d4ff!important;
+  box-shadow:0 6px 20px rgba(0,0,0,.2)!important;
+}
+#contactsModal .modal,#callsModal .modal {
+  background:radial-gradient(600px 320px at 100% 0%,rgba(139,131,255,.09),transparent 65%),linear-gradient(180deg,#111522,#0b0e17)!important;
+  color:#f2f3fa!important;
+}
+#contactsModal .modal-title,#callsModal .modal-title {
+  font-size:19px!important;font-weight:760!important;letter-spacing:-.45px;
+}
+#contactsModal .calls-head,#callsModal .calls-head {
+  padding:calc(18px + env(safe-area-inset-top,0px)) 18px 13px!important;
+  border-bottom:1px solid rgba(184,177,255,.08);
+}
+#contactsModal .modal-close,#callsModal .modal-close {
+  display:flex!important;align-items:center;justify-content:center;
+  width:38px;height:38px;flex:0 0 38px;position:static!important;
+  border-radius:13px!important;border:1px solid rgba(184,177,255,.14)!important;
+  background:rgba(255,255,255,.055)!important;color:#dcd8ff!important;
+  font-size:15px!important;
+}
+#contactsBody {padding:10px 12px 120px!important}
+#contactsBody > div:not([style*="text-align:center"]) {
+  margin:4px 0!important;padding:11px 12px!important;border-radius:17px;
+  border:1px solid rgba(184,177,255,.09);
+  background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+  transition:background .18s,border-color .18s;
+}
+#contactsBody > div:not([style*="text-align:center"]):active {background:rgba(139,131,255,.1)}
+#contactsBody .av-img {border:1px solid rgba(255,255,255,.1);box-shadow:0 4px 14px rgba(0,0,0,.2)}
+#contactsBody .contact-del {
+  border:1px solid rgba(248,113,113,.18)!important;border-radius:11px!important;
+  background:rgba(248,113,113,.07)!important;color:#ff9b9b!important;padding:7px 10px!important;
+}
+.calls-filters {padding:13px 17px 14px!important;gap:8px!important}
+.calls-filters button {
+  border:1px solid rgba(184,177,255,.13)!important;
+  border-radius:999px!important;padding:8px 13px!important;
+  background:rgba(255,255,255,.045)!important;color:#aab1c4!important;
+  font-weight:600;transition:all .18s;
+}
+.calls-filters button.active {
+  background:rgba(139,131,255,.2)!important;border-color:rgba(159,148,255,.38)!important;
+  color:#eeeaff!important;box-shadow:0 3px 12px rgba(139,131,255,.12);
+}
+.calls-body {padding:5px 12px 120px!important}
+.call-row {
+  margin:4px 0!important;padding:11px 12px!important;border-radius:17px!important;
+  border:1px solid transparent;transition:background .18s,border-color .18s;
+}
+.call-row:hover {background:rgba(255,255,255,.045);border-color:rgba(184,177,255,.08)}
+.call-av {width:48px!important;height:48px!important;border:1px solid rgba(255,255,255,.1);box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.call-name {font-size:14px!important;font-weight:680!important;color:#f1f2fa}
+.call-info {margin-top:3px;color:#969db1!important;font-size:12px!important}
+.call-info.missed {color:#ff858e!important}
+.call-time {color:#818aa1!important}
+.call-back {
+  width:40px!important;height:40px!important;border:1px solid rgba(184,177,255,.13)!important;
+  background:rgba(139,131,255,.10)!important;color:#cfc8ff!important;
+}
+.calls-empty {padding:48px 20px!important;color:#9aa2b8!important;font-size:13px}
+@media(max-width:640px) {
+  #sidebar {padding-top:env(safe-area-inset-top)!important}
+  .stories-strip {padding-top:13px!important;padding-bottom:12px!important}
+  .tab-bar {left:10px!important;right:10px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;width:auto!important;border:1px solid rgba(184,177,255,.14)!important;border-radius:24px!important;padding:7px!important}
+  .tab-bar .tab-pill {flex:1;min-width:0}
+  .tab-bar .tab-btn {min-width:0;padding:5px 2px!important}
+  #contactsModal .modal,#callsModal .modal {padding-bottom:calc(84px + env(safe-area-inset-bottom))!important}
+  #contactsBody,#callsBody {padding-bottom:18px!important}
+  #contactsBody > div:not([style*="text-align:center"]),.call-row {margin:4px 0!important}
+}
+@media(min-width:641px) {
+  #sidebar {box-shadow:10px 0 36px rgba(0,0,0,.16)}
+  .tab-bar {margin:0 10px 10px;border:1px solid rgba(184,177,255,.11)!important;border-radius:20px!important}
+  .tab-pill {width:100%}
+  #contactsModal .modal {border:1px solid rgba(184,177,255,.13)!important;border-radius:22px!important}
+}
+@media(prefers-reduced-motion:reduce) {
+  .chat-item,.tab-bar .tab-btn,.calls-filters button {transition:none!important}
+}
+
+
+/* Contacts header is generated inline by openContacts(). */
+#contactsModal .modal > div:first-child {
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:12px;padding:calc(18px + env(safe-area-inset-top,0px)) 18px 13px!important;
+  border-bottom:1px solid rgba(184,177,255,.08);
+  background:rgba(13,16,26,.42);
+}
+#contactsModal .modal > div:first-child .modal-title {margin:0!important}
+
 </style>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 </head>
@@ -2096,6 +2492,11 @@ body::after {
         <div class="set-name" id="setTitleName"></div>
         <div class="set-username" id="setUsername"></div>
       </div>
+      <button class="set-plus-card" type="button" onclick="openShop()">
+        <span class="set-plus-star" aria-hidden="true">✦</span>
+        <span class="set-plus-copy"><strong>Moonlit Plus</strong><small>Больше возможностей для общения</small></span>
+        <span class="set-plus-action">Открыть <b>›</b></span>
+      </button>
       <div class="set-group">
         <button class="set-item" onclick="document.getElementById('avatarInput').click()"><span class="set-ico" style="background:#3a8bff"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13" r="3"/><path d="M8 7l2-3h4l2 3"/></svg></span><span class="set-txt">Изменить фотографию</span></button>
       </div>
@@ -2104,6 +2505,7 @@ body::after {
         <button class="set-item" onclick="openShop()"><span class="set-ico" style="background:#f59e0b"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMjQwIiBoZWlnaHQ9IjI0MCI+CiAgPGRlZnM+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImZhY2UiIGN4PSIzOCUiIGN5PSIzMiUiIHI9Ijc1JSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNmZmY2YzgiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSI0NSUiIHN0b3AtY29sb3I9IiNmN2M5NDgiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjYjc3OTFmIi8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJyaW0iIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2ZmZTg5YSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiM5YTZhMTIiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9Im1vb24iIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzdhNGEwMCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiM0YTJhMDAiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjU2IiBmaWxsPSJ1cmwoI3JpbSkiLz4KICA8Y2lyY2xlIGN4PSI2MCIgY3k9IjYwIiByPSI0OSIgZmlsbD0idXJsKCNmYWNlKSIvPgogIDxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjQxIiBmaWxsPSJub25lIiBzdHJva2U9IiNiNzc5MWYiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtZGFzaGFycmF5PSIyIDMiIG9wYWNpdHk9Ii43Ii8+CiAgPCEtLSDQv9C+0LvRg9C80LXRgdGP0YY6INC+0YLRgdGL0LvQutCwINC6IE1vb25saXQgLS0+CiAgPHBhdGggZD0iTTY4IDM4IEEyNiAyNiAwIDEgMCA4MiA4MCBBMjEgMjEgMCAxIDEgNjggMzggWiIgZmlsbD0idXJsKCNtb29uKSIvPgogIDxjaXJjbGUgY3g9Ijg0IiBjeT0iMzYiIHI9IjIuNiIgZmlsbD0iIzdhNGEwMCIvPgogIDxjaXJjbGUgY3g9IjkyIiBjeT0iNTAiIHI9IjEuNiIgZmlsbD0iIzdhNGEwMCIvPgo8L3N2Zz4=" alt="" style="width:24px;height:24px;display:block"></span><span class="set-txt">Магазин токенов и подписка</span><span class="set-chev">›</span></button>
         <button class="set-item" onclick="openContacts()"><span class="set-ico" style="background:#10b981;color:#fff"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg></span><span class="set-txt">Контакты</span><span class="set-chev">›</span></button>
         <button class="set-item" onclick="window.open('support.html','_blank')"><span class="set-ico" style="background:var(--accent);color:#fff;font-size:15px;font-weight:700">?</span><span class="set-txt">Техническая поддержка</span><span class="set-chev">›</span></button>
+        <button class="set-item" onclick="switchSettingsTab('language')"><span class="set-ico" style="background:#8b5cf6">文</span><span class="set-txt">Язык</span><span class="set-chev">›</span></button>
         <button class="set-item" onclick="switchSettingsTab('devices')"><span class="set-ico" style="background:#ffb340"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span><span class="set-txt">Устройства</span><span class="set-chev">›</span></button>
         <button class="set-item" onclick="switchSettingsTab('privacy')"><span class="set-ico" style="background:#8e8e93"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><span class="set-txt">Конфиденциальность</span><span class="set-chev">›</span></button>
         <button class="set-item" onclick="devCheck()"><span class="set-ico" style="background:#64748b"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 7l3-3 3 3-3 3M3 21l9-9"/></svg></span><span class="set-txt">Проверка (разработчик)</span><span class="set-chev">›</span></button>
@@ -2116,6 +2518,15 @@ body::after {
       </div>
       <div class="set-group">
         <button class="set-item" onclick="logout()"><span class="set-ico" style="background:#ff453a"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10"/><path d="M6.3 5.6a9 9 0 1 0 11.4 0"/></svg></span><span class="set-txt" style="color:#ff453a">Выйти из аккаунта</span></button>
+      </div>
+    </div>
+    <div id="setLanguage" style="display:none">
+      <div class="set-row" style="flex-direction:column;align-items:stretch;gap:8px;padding:14px">
+        <div class="set-label" id="languageDescription">Выберите язык интерфейса</div>
+        <button type="button" class="set-item" onclick="setAppLanguage('ru')"><span class="set-txt">🇷🇺 Русский</span><span class="set-chev" id="langCheckRu">✓</span></button>
+        <button type="button" class="set-item" onclick="setAppLanguage('en')"><span class="set-txt">🇬🇧 English</span><span class="set-chev" id="langCheckEn"></span></button>
+        <button type="button" class="set-item" onclick="setAppLanguage('es')"><span class="set-txt">🇪🇸 Español</span><span class="set-chev" id="langCheckEs"></span></button>
+        <div style="font-size:12px;opacity:.6" id="languageNote">Язык сохраняется на этом устройстве.</div>
       </div>
     </div>
     <div id="setAdmin" style="display:none">
@@ -5962,11 +6373,36 @@ async function openSettings() {
     document.getElementById(id).style.display = isOwnerRole ? '' : 'none';
   }
   badgeOf(me.id).then(l => { myBadge = l; renderProfPreview(); });
+  applyAppLanguage();
   document.getElementById('settingsModal').style.display = 'flex';
 }
 function closeSettings() { document.getElementById('settingsModal').style.display = 'none'; }
-const SET_PANELS = { main: 'setMain', data: 'setData', datamem: 'setDataMem', notifs: 'setNotifs', devices: 'setDevices', privacy: 'setPrivacy', appearance: 'setAppearance', admin: 'setAdmin', adminstats: 'setAdminStats', adminlog: 'setAdminLog', adminbadge: 'setAdminBadge', adminban: 'setAdminBan', adminmods: 'setAdminMods', adminreports: 'setAdminReports' };
-const SET_TITLES = { main: 'Настройки', data: 'Мой профиль', datamem: 'Данные и память', notifs: 'Уведомления', devices: 'Устройства', privacy: 'Конфиденциальность', appearance: 'Оформление', admin: 'АдминПанель', adminstats: 'Статистика', adminlog: 'Журнал', adminbadge: 'Бейджи', adminban: 'Выдача банов', adminmods: 'Администраторы', adminreports: 'Жалобы и апелляции' };
+
+const MOONLIT_LANGS = {
+ ru:{settings:'Настройки',language:'Язык',profile:'Мой профиль',data:'Данные и память',notifications:'Уведомления',devices:'Устройства',privacy:'Конфиденциальность',appearance:'Оформление',photo:'Изменить фотографию',shop:'Магазин токенов и подписка',contacts:'Контакты',support:'Техническая поддержка',check:'Проверка (разработчик)',logout:'Выйти из аккаунта',chats:'Чаты',calls:'Звонки',back:'‹ Назад',search:'Поиск чатов…',all:'Все',personal:'Личные',groups:'Группы',messages:'Сообщения',choose:'Выберите язык интерфейса',note:'Язык сохраняется на этом устройстве.'},
+ en:{settings:'Settings',language:'Language',profile:'My profile',data:'Data & storage',notifications:'Notifications',devices:'Devices',privacy:'Privacy',appearance:'Appearance',photo:'Change photo',shop:'Token shop & subscription',contacts:'Contacts',support:'Technical support',check:'Developer check',logout:'Log out',chats:'Chats',calls:'Calls',back:'‹ Back',search:'Search chats…',all:'All',personal:'Personal',groups:'Groups',messages:'Messages',choose:'Choose interface language',note:'Your language choice is saved on this device.'},
+ es:{settings:'Ajustes',language:'Idioma',profile:'Mi perfil',data:'Datos y almacenamiento',notifications:'Notificaciones',devices:'Dispositivos',privacy:'Privacidad',appearance:'Apariencia',photo:'Cambiar foto',shop:'Tienda de tokens y suscripción',contacts:'Contactos',support:'Soporte técnico',check:'Comprobación de desarrollador',logout:'Cerrar sesión',chats:'Chats',calls:'Llamadas',back:'‹ Atrás',search:'Buscar chats…',all:'Todos',personal:'Personales',groups:'Grupos',messages:'Mensajes',choose:'Elige el idioma de la interfaz',note:'El idioma se guarda en este dispositivo.'}
+};
+function currentAppLanguage(){const v=localStorage.getItem('moonlit_language');return MOONLIT_LANGS[v]?v:'ru';}
+function setAppLanguage(lang){if(!MOONLIT_LANGS[lang])return;localStorage.setItem('moonlit_language',lang);applyAppLanguage();if(curSetTab==='language')switchSettingsTab('language');}
+function applyAppLanguage(){
+ const lang=currentAppLanguage(),t=MOONLIT_LANGS[lang];document.documentElement.lang=lang;
+ const labels={'Изменить фотографию':'photo','Change photo':'photo','Cambiar foto':'photo','Мой профиль':'profile','My profile':'profile','Mi perfil':'profile','Магазин токенов и подписка':'shop','Token shop & subscription':'shop','Tienda de tokens y suscripción':'shop','Контакты':'contacts','Contacts':'contacts','Contactos':'contacts','Техническая поддержка':'support','Technical support':'support','Soporte técnico':'support','Проверка (разработчик)':'check','Developer check':'check','Comprobación de desarrollador':'check','Устройства':'devices','Devices':'devices','Dispositivos':'devices','Конфиденциальность':'privacy','Privacy':'privacy','Privacidad':'privacy','Оформление':'appearance','Appearance':'appearance','Apariencia':'appearance','Данные и память':'data','Data & storage':'data','Datos y almacenamiento':'data','Уведомления':'notifications','Notifications':'notifications','Notificaciones':'notifications','Выйти из аккаунта':'logout','Log out':'logout','Cerrar sesión':'logout','Язык':'language','Language':'language','Idioma':'language'};
+ document.querySelectorAll('#setMain .set-txt').forEach(el=>{const k=labels[el.textContent.trim()];if(k)el.textContent=t[k];});
+ SET_TITLES.main=t.settings;SET_TITLES.language=t.language;SET_TITLES.data=t.profile;SET_TITLES.datamem=t.data;SET_TITLES.notifs=t.notifications;SET_TITLES.devices=t.devices;SET_TITLES.privacy=t.privacy;SET_TITLES.appearance=t.appearance;
+ if(curSetTab==='main')document.getElementById('setTopTitle').textContent=t.settings;
+ if(curSetTab==='language')document.getElementById('setTopTitle').textContent=t.language;
+ const back=document.getElementById('setBack');if(back)back.textContent=t.back;
+ const search=document.getElementById('chatSearch');if(search)search.placeholder=t.search;
+ const folder=document.querySelectorAll('.folder-tabs .ftab');[t.all,t.personal,t.groups].forEach((v,i)=>{if(folder[i])folder[i].textContent=v;});
+ const section=document.querySelector('.section-label');if(section)section.textContent=t.messages;
+ const nav=document.querySelectorAll('.tab-bar .tab-pill .tab-btn');[t.contacts,t.calls,t.chats,t.settings].forEach((v,i)=>{if(nav[i]){const n=[...nav[i].childNodes].find(x=>x.nodeType===Node.TEXT_NODE&&x.textContent.trim());if(n)n.textContent=v;}});
+ const d=document.getElementById('languageDescription');if(d)d.textContent=t.choose;const note=document.getElementById('languageNote');if(note)note.textContent=t.note;
+ ['Ru','En','Es'].forEach((suffix,i)=>{const el=document.getElementById('langCheck'+suffix);if(el)el.textContent=['ru','en','es'][i]===lang?'✓':'';});
+}
+const SET_PANELS = { main: 'setMain', language: 'setLanguage', data: 'setData', datamem: 'setDataMem', notifs: 'setNotifs', devices: 'setDevices', privacy: 'setPrivacy', appearance: 'setAppearance', admin: 'setAdmin', adminstats: 'setAdminStats', adminlog: 'setAdminLog', adminbadge: 'setAdminBadge', adminban: 'setAdminBan', adminmods: 'setAdminMods', adminreports: 'setAdminReports' };
+const SET_TITLES = { main: 'Настройки', language: 'Язык', data: 'Мой профиль', datamem: 'Данные и память', notifs: 'Уведомления', devices: 'Устройства', privacy: 'Конфиденциальность', appearance: 'Оформление', admin: 'АдминПанель', adminstats: 'Статистика', adminlog: 'Журнал', adminbadge: 'Бейджи', adminban: 'Выдача банов', adminmods: 'Администраторы', adminreports: 'Жалобы и апелляции' };
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',applyAppLanguage);else applyAppLanguage();
 let adminRole = null; // 'owner' | 'mod' | null
 async function adminSetMod(make) {
   const u = document.getElementById('modUser').value.trim().replace(/^@/, '');
