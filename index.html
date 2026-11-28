@@ -2412,6 +2412,13 @@ body::after {
   #setData > .set-row:nth-child(4) #aliasBox button {max-width:100%}
 }
 
+
+/* Remove the empty title strip on the Settings landing screen only.
+   Keep the back/title bar on all settings subpages. */
+#settingsModal .set-topbar:has(#setBack[style*="display: none"]) {
+  display:none!important;
+}
+
 </style>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 </head>
