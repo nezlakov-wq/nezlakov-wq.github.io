@@ -2957,6 +2957,16 @@ body::after {
     <button class="modal-close" onclick="closeShop()" style="position:absolute;top:12px;right:12px">✕</button>
     <div class="modal-title">Магазин</div>
     <div style="font-size:13px;color:var(--fg2);margin-bottom:14px">Токены — внутренняя единица Moonlit: их нельзя вывести в деньги. Оплата через ЮKassa.</div>
+    <div class="shop-promo-box" style="padding:14px;margin:0 0 16px;border:1px solid var(--border,rgba(255,255,255,.1));border-radius:18px;background:rgba(139,131,255,.08)">
+      <div style="font-weight:700;margin-bottom:5px">🎟️ Промокод</div>
+      <div style="font-size:12px;color:var(--fg2);margin-bottom:10px">Введи код и получи бонусные токены на баланс.</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input id="promoCodeInput" type="text" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Введи промокод"
+          style="min-width:0;flex:1;height:44px;padding:0 13px;border-radius:12px;border:1px solid var(--border,rgba(255,255,255,.14));background:rgba(0,0,0,.2);color:var(--fg);font:inherit;text-transform:uppercase">
+        <button id="promoRedeemBtn" type="button" onclick="redeemPromoCode()" style="height:44px;padding:0 16px;border:0;border-radius:12px;background:var(--accent,#8B83FF);color:white;font-weight:700;cursor:pointer">Применить</button>
+      </div>
+      <div id="promoCodeMessage" role="status" aria-live="polite" style="font-size:12px;margin-top:8px;color:var(--fg2)"></div>
+    </div>
     <div style="font-size:12px;letter-spacing:.5px;color:var(--fg2);margin:6px 0 8px">ТОКЕНЫ</div>
     <div class="shop-card"><div><b>50 токенов</b><span>для подарков</span></div><button type="button" onclick="buyProduct('tokens_50')">25 ₽</button></div>
     <div class="shop-card"><div><b>100 токенов</b><span>для подарков</span></div><button type="button" onclick="buyProduct('tokens_100')">50 ₽</button></div>
@@ -4156,6 +4166,42 @@ function checkoutIdempotencyKey(code) {
   } catch (e) {
     if (!checkoutFallbackKeys.has(code)) checkoutFallbackKeys.set(code, crypto.randomUUID());
     return checkoutFallbackKeys.get(code);
+  }
+}
+async function redeemPromoCode() {
+  const input = document.getElementById('promoCodeInput');
+  const button = document.getElementById('promoRedeemBtn');
+  const message = document.getElementById('promoCodeMessage');
+  const code = (input?.value || '').trim().toUpperCase();
+  if (!code) { if (message) message.textContent = 'Введи промокод'; return; }
+  if (!me?.id) { if (message) message.textContent = 'Войди в аккаунт, чтобы активировать промокод'; return; }
+  if (button) { button.disabled = true; button.textContent = 'Проверяем…'; }
+  if (message) { message.textContent = ''; message.style.color = 'var(--fg2)'; }
+  try {
+    const { data, error } = await sb.rpc('redeem_promo_code', { p_code: code });
+    if (error) {
+      const raw = String(error.message || '');
+      const known = {
+        AUTH_REQUIRED: 'Войди в аккаунт, чтобы активировать промокод',
+        INVALID_CODE: 'Проверь формат промокода',
+        PROMO_NOT_FOUND: 'Такого промокода нет или он отключён',
+        PROMO_EXHAUSTED: 'Лимит использований этого промокода закончился',
+        PROMO_ALREADY_USED: 'Ты уже активировал этот промокод',
+        PROFILE_NOT_FOUND: 'Не удалось найти профиль аккаунта'
+      };
+      const key = Object.keys(known).find(k => raw.includes(k));
+      throw new Error(key ? known[key] : 'Не удалось активировать промокод. Попробуй позже');
+    }
+    await loadMe(me.id);
+    if (message) {
+      message.textContent = 'Готово! +' + Number(data?.tokens || 0) + ' токенов начислено на баланс.';
+      message.style.color = '#34c78a';
+    }
+    if (input) input.value = '';
+  } catch (e) {
+    if (message) { message.textContent = e.message || 'Ошибка активации промокода'; message.style.color = '#f87171'; }
+  } finally {
+    if (button) { button.disabled = false; button.textContent = 'Применить'; }
   }
 }
 async function buyProduct(code) {
