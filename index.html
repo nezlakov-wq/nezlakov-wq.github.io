@@ -2419,6 +2419,13 @@ body::after {
   display:none!important;
 }
 
+
+/* Completely remove the settings header strip on the main settings screen.
+   Subpages retain their back/title header. */
+#settingsModal .set-page.settings-main-view > .set-topbar {
+  display:none!important;
+}
+
 </style>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 </head>
@@ -6965,6 +6972,7 @@ function switchSettingsTab(tab) {
     if (cur && prev !== tab) { cur.classList.remove('set-in'); void cur.offsetWidth; cur.classList.add('set-in'); }
     document.getElementById('setTopTitle').textContent = SET_TITLES[tab];
     document.getElementById('setBack').style.display = tab === 'main' ? 'none' : '';
+    document.querySelector('#settingsModal .set-page')?.classList.toggle('settings-main-view', tab === 'main');
     if (tab === 'appearance') renderFontOpts();
     if (tab === 'privacy') renderPrivacyRows();
     document.querySelector('#settingsModal .modal').scrollTop = 0;
