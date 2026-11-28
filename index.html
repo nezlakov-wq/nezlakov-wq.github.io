@@ -5999,10 +5999,9 @@ function applyAppLanguage(){
  const d=document.getElementById('languageDescription');if(d)d.textContent=t.choose;const note=document.getElementById('languageNote');if(note)note.textContent=t.note;
  ['Ru','En','Es'].forEach((suffix,i)=>{const el=document.getElementById('langCheck'+suffix);if(el)el.textContent=['ru','en','es'][i]===lang?'✓':'';});
 }
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',applyAppLanguage);else applyAppLanguage();
-
 const SET_PANELS = { main: 'setMain', language: 'setLanguage', data: 'setData', datamem: 'setDataMem', notifs: 'setNotifs', devices: 'setDevices', privacy: 'setPrivacy', appearance: 'setAppearance', admin: 'setAdmin', adminstats: 'setAdminStats', adminlog: 'setAdminLog', adminbadge: 'setAdminBadge', adminban: 'setAdminBan', adminmods: 'setAdminMods', adminreports: 'setAdminReports' };
 const SET_TITLES = { main: 'Настройки', language: 'Язык', data: 'Мой профиль', datamem: 'Данные и память', notifs: 'Уведомления', devices: 'Устройства', privacy: 'Конфиденциальность', appearance: 'Оформление', admin: 'АдминПанель', adminstats: 'Статистика', adminlog: 'Журнал', adminbadge: 'Бейджи', adminban: 'Выдача банов', adminmods: 'Администраторы', adminreports: 'Жалобы и апелляции' };
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',applyAppLanguage);else applyAppLanguage();
 let adminRole = null; // 'owner' | 'mod' | null
 async function adminSetMod(make) {
   const u = document.getElementById('modUser').value.trim().replace(/^@/, '');
