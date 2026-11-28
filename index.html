@@ -2235,6 +2235,16 @@ body::after {
   .chat-item,.tab-bar .tab-btn,.calls-filters button {transition:none!important}
 }
 
+
+/* Contacts header is generated inline by openContacts(). */
+#contactsModal .modal > div:first-child {
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:12px;padding:calc(18px + env(safe-area-inset-top,0px)) 18px 13px!important;
+  border-bottom:1px solid rgba(184,177,255,.08);
+  background:rgba(13,16,26,.42);
+}
+#contactsModal .modal > div:first-child .modal-title {margin:0!important}
+
 </style>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 </head>
