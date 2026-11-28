@@ -1952,6 +1952,108 @@ body::after {
 #settingsModal #setLanguage .set-item:active {background:rgba(143,115,255,.18)}
 #settingsModal #setLanguage .set-chev {color:#c5b3ff}
 
+
+
+/* Moonlit Soft Glass — unified settings subpages */
+#settingsModal .set-page {
+  background:
+    radial-gradient(520px 260px at 100% 0%,rgba(139,131,255,.105),transparent 65%),
+    radial-gradient(420px 260px at 0% 100%,rgba(91,127,255,.07),transparent 65%),
+    #0d1019;
+  border:1px solid rgba(188,178,255,.13);
+  box-shadow:0 28px 90px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,255,255,.035);
+}
+#settingsModal .set-topbar {
+  min-height:58px;padding:12px 16px;
+  background:rgba(13,16,25,.78);
+  border-bottom:1px solid rgba(255,255,255,.065);
+  backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+}
+#settingsModal .st-title {font-size:17px;font-weight:720;letter-spacing:-.25px}
+#settingsModal #setBack {
+  border:1px solid rgba(174,163,255,.18);border-radius:999px;
+  background:rgba(255,255,255,.055);color:#d9d4ff;
+  padding:7px 12px;font:600 13px inherit;
+}
+#settingsModal .set-page > div[id^="set"]:not(#setMain) {padding:14px 14px 22px}
+#settingsModal .set-row {
+  display:flex;flex-direction:column;align-items:stretch;gap:8px;
+  margin:0 0 11px;padding:15px 16px!important;
+  border-radius:20px!important;
+  border:1px solid rgba(173,161,255,.13)!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.065),rgba(255,255,255,.025))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 10px 24px rgba(0,0,0,.10);
+}
+#settingsModal .set-label {font-size:13px;font-weight:700;color:#c5bdf0;letter-spacing:.15px}
+#settingsModal .set-row > div:not(.set-label):not(.dm-bar):not(.dm-nums):not(#profPreview) {
+  line-height:1.55;
+}
+#settingsModal .set-row input:not([type="checkbox"]):not([type="color"]),
+#settingsModal .set-row textarea,
+#settingsModal .set-row select {
+  width:100%;min-height:44px;padding:11px 13px!important;
+  border:1px solid rgba(174,163,255,.17)!important;border-radius:13px!important;
+  background:rgba(5,8,16,.58)!important;color:#f2f3fa!important;
+  outline:none;font:inherit;
+}
+#settingsModal .set-row input:focus,
+#settingsModal .set-row textarea:focus,
+#settingsModal .set-row select:focus {border-color:rgba(157,143,255,.7)!important;box-shadow:0 0 0 3px rgba(139,131,255,.12)}
+#settingsModal .set-row input[type="date"] {color-scheme:dark}
+#settingsModal .set-row input[type="color"] {width:48px;height:36px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:transparent}
+#settingsModal .set-row input[type="checkbox"] {accent-color:#9588ff;width:18px;height:18px}
+#settingsModal .set-row .set-logout {
+  min-height:42px;padding:10px 15px!important;border-radius:13px!important;
+  border:1px solid rgba(169,154,255,.23)!important;
+  background:rgba(139,131,255,.12)!important;color:#e5e0ff!important;
+  font:650 13px inherit;cursor:pointer;
+}
+#settingsModal .set-row .set-logout:active {transform:scale(.985)}
+#settingsModal .privacy-row .set-row {padding:4px!important;gap:0}
+#settingsModal .privacy-row .set-item,
+#settingsModal #setLanguage .set-item {
+  min-height:52px;padding:12px 13px!important;border:0!important;
+  border-radius:14px!important;background:transparent!important;
+}
+#settingsModal .privacy-row .set-item + .set-item,
+#settingsModal #setLanguage .set-item + .set-item {border-top:1px solid rgba(255,255,255,.055)!important}
+#settingsModal .privacy-row .set-item:active,
+#settingsModal #setLanguage .set-item:active {background:rgba(139,131,255,.12)!important}
+#settingsModal .pv-val {color:#bcb2ff;font-size:12px;font-weight:650}
+#settingsModal .pv-note {margin:0 8px 13px;color:#858ba2;font-size:12px;line-height:1.5}
+#settingsModal .tg-sec {margin:18px 5px 8px;color:#a9a2d4;font-size:11px;font-weight:800;letter-spacing:1.1px}
+#settingsModal .tg-card {
+  padding:14px;border:1px solid rgba(173,161,255,.13);border-radius:20px;
+  background:linear-gradient(145deg,rgba(255,255,255,.065),rgba(255,255,255,.025));
+}
+#settingsModal .tg-row {gap:12px}
+#settingsModal .tg-ico {border-radius:13px!important}
+#settingsModal .tg-name {font-size:14px;font-weight:700}
+#settingsModal .tg-sub,#settingsModal .tg-foot {color:#8e95aa;font-size:12px;line-height:1.5}
+#settingsModal .tg-red {margin-top:14px;border-radius:13px;padding:11px 14px;background:rgba(239,68,68,.10);border:1px solid rgba(239,68,68,.2);color:#ff9b9b}
+#settingsModal .dm-bar {height:9px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+#settingsModal .dm-fill {height:100%;border-radius:99px;background:linear-gradient(90deg,#6e8dff,#a78bfa)}
+#settingsModal .dm-nums {font-size:12px;color:#9da4ba}
+#settingsModal #setAppearance .ap-preview {margin:0 0 12px;border-radius:22px}
+#settingsModal #setData #profPreview {border:1px solid rgba(173,161,255,.12)}
+#settingsModal #setLanguage .set-row {gap:8px!important}
+#settingsModal #setLanguage .set-label {margin:2px 3px 6px}
+#settingsModal .set-in {animation:setGlassIn .22s ease both}
+@keyframes setGlassIn {from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(max-width:640px) {
+  #settingsModal .set-page {width:100%;max-width:none;max-height:calc(100dvh - env(safe-area-inset-top));border-radius:24px 24px 0 0}
+  #settingsModal .set-page > div[id^="set"]:not(#setMain) {padding:12px 12px calc(22px + env(safe-area-inset-bottom))}
+  #settingsModal .set-row {padding:14px!important;border-radius:18px!important}
+  #settingsModal .set-topbar {padding-left:14px;padding-right:14px}
+}
+@media(min-width:641px) {
+  #settingsModal .set-page {max-width:560px}
+}
+@media(prefers-reduced-motion:reduce) {
+  #settingsModal .set-in {animation:none!important}
+  #settingsModal .set-row .set-logout {transition:none!important}
+}
+
 </style>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 </head>
