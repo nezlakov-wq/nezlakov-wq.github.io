@@ -2245,6 +2245,86 @@ body::after {
 }
 #contactsModal .modal > div:first-child .modal-title {margin:0!important}
 
+
+/* Moonlit bottom navigation — refined floating liquid-glass dock */
+.tab-bar {
+  isolation:isolate;
+}
+@media (max-width:640px) {
+  .tab-bar {
+    left:12px!important;right:12px!important;
+    bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;
+    width:auto!important;
+    display:flex!important;align-items:center!important;justify-content:center!important;
+    gap:9px!important;padding:0!important;
+    border:0!important;border-radius:0!important;
+    background:transparent!important;
+    box-shadow:none!important;
+    backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  }
+  .tab-bar .tab-pill {
+    flex:1 1 auto!important;min-width:0!important;max-width:430px!important;
+    height:68px!important;padding:5px!important;gap:3px!important;
+    display:flex!important;align-items:stretch!important;justify-content:space-between!important;
+    border:1px solid rgba(198,190,255,.2)!important;border-radius:24px!important;
+    background:linear-gradient(145deg,rgba(37,40,59,.88),rgba(15,18,31,.91))!important;
+    box-shadow:0 12px 34px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.13),inset 0 -1px 0 rgba(255,255,255,.025)!important;
+    backdrop-filter:blur(30px) saturate(165%)!important;
+    -webkit-backdrop-filter:blur(30px) saturate(165%)!important;
+  }
+  .tab-bar .tab-btn {
+    flex:1 1 0!important;min-width:0!important;max-width:none!important;
+    min-height:0!important;height:100%!important;padding:7px 2px 6px!important;
+    display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+    gap:3px!important;border:1px solid transparent!important;border-radius:17px!important;
+    background:transparent!important;color:#9da4ba!important;
+    font-size:10px!important;font-weight:650!important;line-height:1.1!important;
+    white-space:nowrap!important;letter-spacing:-.12px!important;
+    -webkit-tap-highlight-color:transparent;
+    transition:background .22s ease,color .22s ease,box-shadow .22s ease,transform .18s ease!important;
+  }
+  .tab-bar .tab-btn svg {
+    display:block!important;width:21px!important;height:21px!important;
+    flex:0 0 21px!important;opacity:.92!important;
+  }
+  .tab-bar .tab-btn.active {
+    color:#f0edff!important;
+    border-color:rgba(193,181,255,.2)!important;
+    background:linear-gradient(145deg,rgba(145,128,255,.32),rgba(104,91,190,.18))!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 3px 12px rgba(4,5,15,.2)!important;
+  }
+  .tab-bar .tab-btn:active,.tab-bar .tab-search:active {transform:scale(.96)}
+  .tab-bar .tab-search {
+    pointer-events:auto;flex:0 0 58px!important;width:58px!important;height:58px!important;
+    display:flex!important;align-items:center!important;justify-content:center!important;
+    border:1px solid rgba(198,190,255,.2)!important;border-radius:21px!important;
+    background:linear-gradient(145deg,rgba(37,40,59,.92),rgba(15,18,31,.94))!important;
+    color:#ded9ff!important;
+    box-shadow:0 12px 30px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.12)!important;
+    backdrop-filter:blur(28px) saturate(160%)!important;
+    -webkit-backdrop-filter:blur(28px) saturate(160%)!important;
+    transition:transform .18s ease,background .2s ease!important;
+  }
+  .tab-bar .tab-search svg {width:23px!important;height:23px!important}
+  #chatList {padding-bottom:132px!important}
+  #contactsModal .modal,#callsModal .modal {padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}
+}
+@media (min-width:641px) {
+  .tab-bar {
+    min-height:72px!important;padding:10px 14px!important;
+    border:1px solid rgba(184,177,255,.15)!important;border-radius:22px!important;
+    background:linear-gradient(145deg,rgba(28,32,49,.92),rgba(13,16,27,.94))!important;
+    box-shadow:0 10px 28px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.07)!important;
+    backdrop-filter:blur(22px) saturate(145%)!important;
+    -webkit-backdrop-filter:blur(22px) saturate(145%)!important;
+  }
+  .tab-bar .tab-pill {gap:6px!important}
+  .tab-bar .tab-btn {min-height:50px!important;border-radius:15px!important}
+}
+@media (prefers-reduced-motion:reduce) {
+  .tab-bar .tab-btn,.tab-bar .tab-search {transition:none!important}
+}
+
 </style>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 </head>
