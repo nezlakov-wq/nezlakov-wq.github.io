@@ -2325,6 +2325,11 @@ body::after {
   .tab-bar .tab-btn,.tab-bar .tab-search {transition:none!important}
 }
 
+
+/* Hide redundant "Settings" heading on the main settings screen only */
+#settingsModal .set-topbar:has(#setBack[style*="display: none"]) #setTopTitle {
+  display:none!important;
+}
 </style>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 </head>
