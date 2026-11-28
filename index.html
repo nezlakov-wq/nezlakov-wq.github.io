@@ -1849,6 +1849,101 @@ body::after {
 /* Уведомления: карточки как в «Данных и памяти» */
 #setNotifs .set-row { background: linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.03)); border: 1px solid rgba(255,255,255,.08); border-radius: 22px; padding: 16px; margin: 12px 0; box-shadow: 0 20px 40px -30px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.06); }
 #setNotifs .set-label { font-size: 16px; font-weight: 750; letter-spacing: -.2px; }
+
+/* ══ Moonlit Soft Glass — settings refresh ══ */
+#settingsModal { background:rgba(4,5,14,.78); }
+#settingsModal .modal.set-page {
+  background:
+    radial-gradient(ellipse at 92% 0%, rgba(116,83,255,.19), transparent 34%),
+    radial-gradient(ellipse at 0% 48%, rgba(91,127,255,.10), transparent 38%),
+    linear-gradient(180deg,#0b0b16 0%,#090a12 100%) !important;
+  color:#f2f1ff;
+}
+#settingsModal .set-topbar {
+  background:rgba(12,13,27,.76);
+  border-bottom:1px solid rgba(177,160,255,.14);
+  box-shadow:0 8px 30px rgba(0,0,0,.18);
+  backdrop-filter:blur(24px) saturate(170%);
+  -webkit-backdrop-filter:blur(24px) saturate(170%);
+}
+#settingsModal .set-topbar .st-title {font-size:18px;font-weight:650;letter-spacing:-.35px;color:#f5f2ff}
+#settingsModal .set-topbar button {color:#b4a1ff}
+#settingsModal .set-page > #setMain {max-width:760px;margin:0 auto;padding:18px 18px calc(48px + env(safe-area-inset-bottom,0px))}
+#settingsModal .set-profile {
+  position:relative;overflow:hidden;isolation:isolate;
+  min-height:158px;margin:8px 0 16px;padding:22px 18px 18px;
+  border:1px solid rgba(178,157,255,.24);border-radius:26px;
+  background:linear-gradient(135deg,rgba(117,91,255,.19),rgba(255,255,255,.045) 58%,rgba(67,75,150,.13));
+  box-shadow:0 18px 44px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.12);
+}
+#settingsModal .set-profile:before {
+  content:"";position:absolute;z-index:-1;width:210px;height:210px;right:-90px;top:-125px;border-radius:50%;
+  background:rgba(137,105,255,.28);filter:blur(35px);pointer-events:none;
+}
+#settingsModal .set-av {width:82px;height:82px;border:2px solid rgba(190,166,255,.85);box-shadow:0 0 0 5px rgba(133,99,255,.12),0 0 28px rgba(123,91,255,.3)}
+#settingsModal .set-av:after {background:linear-gradient(135deg,#9b78ff,#6845df);border:2px solid #111120}
+#settingsModal .set-name {font-size:21px;letter-spacing:-.4px;margin-top:3px}
+#settingsModal .set-username {font-size:13px;color:#a6a2c6}
+#settingsModal .set-plus-card {
+  width:100%;min-height:88px;margin:0 0 22px;padding:15px 16px;
+  display:flex;align-items:center;gap:14px;text-align:left;color:#fff;
+  border:1px solid rgba(166,132,255,.5);border-radius:22px;cursor:pointer;font:inherit;
+  background:linear-gradient(110deg,rgba(111,75,235,.35),rgba(29,23,61,.94) 58%,rgba(90,57,177,.32));
+  box-shadow:0 10px 32px rgba(83,51,190,.18),inset 0 1px 0 rgba(255,255,255,.18);
+  transition:transform .18s ease,box-shadow .2s ease;
+}
+#settingsModal .set-plus-card:active {transform:scale(.985)}
+#settingsModal .set-plus-star {width:46px;height:46px;display:grid;place-items:center;flex:0 0 46px;border-radius:15px;background:linear-gradient(145deg,#a58aff,#6847df);font-size:27px;box-shadow:0 6px 20px rgba(124,83,255,.35)}
+#settingsModal .set-plus-copy {display:flex;flex-direction:column;gap:5px;flex:1;min-width:0}
+#settingsModal .set-plus-copy strong {font-size:16px;font-weight:700}
+#settingsModal .set-plus-copy small {font-size:12px;color:#c0b5ed;line-height:1.35}
+#settingsModal .set-plus-action {display:flex;align-items:center;gap:5px;padding:9px 12px;border-radius:999px;background:rgba(161,128,255,.2);border:1px solid rgba(197,177,255,.3);font-size:12px;white-space:nowrap}
+#settingsModal .set-plus-action b {font-size:19px;font-weight:400;line-height:12px}
+#settingsModal .set-group {
+  margin:12px 0 16px;padding:4px 0;overflow:hidden;border-radius:21px;
+  background:linear-gradient(135deg,rgba(255,255,255,.075),rgba(255,255,255,.025));
+  border:1px solid rgba(173,161,255,.13);
+  box-shadow:0 12px 30px rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.055);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+#settingsModal .set-item {
+  min-height:62px;padding:12px 16px;gap:14px;
+  border-bottom:1px solid rgba(255,255,255,.055);
+  color:#f0efff;font-size:15px;font-weight:520;
+  transition:background .18s ease,transform .15s ease;
+}
+#settingsModal .set-item:hover {background:rgba(143,115,255,.09)}
+#settingsModal .set-item:active {background:rgba(143,115,255,.16);transform:scale(.995)}
+#settingsModal .set-ico {
+  width:38px;height:38px;border-radius:13px;flex:0 0 38px;
+  background:linear-gradient(145deg,rgba(154,125,255,.34),rgba(95,75,173,.19)) !important;
+  color:#c8baff !important;border:1px solid rgba(187,167,255,.2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+}
+#settingsModal .set-ico svg {stroke:#d9ceff}
+#settingsModal .set-txt {line-height:1.35}
+#settingsModal .set-chev {color:#a998e8;font-size:25px;font-weight:300}
+#settingsModal .set-logout {border-radius:15px;background:rgba(239,68,68,.13);border:1px solid rgba(255,100,100,.2)}
+#settingsModal .set-page input,
+#settingsModal .set-page textarea,
+#settingsModal .set-page select {accent-color:#9274ff}
+@media (min-width:641px) {
+  #settingsModal .set-page > #setMain {padding-top:26px}
+  #settingsModal .set-profile {min-height:176px}
+  #settingsModal .set-plus-card:hover {box-shadow:0 14px 38px rgba(103,72,225,.28),inset 0 1px 0 rgba(255,255,255,.2)}
+}
+@media (max-width:640px) {
+  #settingsModal .set-page > #setMain {padding-left:16px;padding-right:16px}
+  #settingsModal .set-profile {border-radius:23px}
+  #settingsModal .set-item {min-height:60px;padding:11px 13px;font-size:14px}
+  #settingsModal .set-ico {width:36px;height:36px;flex-basis:36px;border-radius:12px}
+  #settingsModal .set-plus-card {gap:11px;padding:13px}
+  #settingsModal .set-plus-star {width:42px;height:42px;flex-basis:42px}
+}
+@media (prefers-reduced-motion:reduce) {
+  #settingsModal .set-item,#settingsModal .set-plus-card {transition:none}
+}
+
 </style>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 </head>
@@ -2096,6 +2191,11 @@ body::after {
         <div class="set-name" id="setTitleName"></div>
         <div class="set-username" id="setUsername"></div>
       </div>
+      <button class="set-plus-card" type="button" onclick="openShop()">
+        <span class="set-plus-star" aria-hidden="true">✦</span>
+        <span class="set-plus-copy"><strong>Moonlit Plus</strong><small>Больше возможностей для общения</small></span>
+        <span class="set-plus-action">Открыть <b>›</b></span>
+      </button>
       <div class="set-group">
         <button class="set-item" onclick="document.getElementById('avatarInput').click()"><span class="set-ico" style="background:#3a8bff"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13" r="3"/><path d="M8 7l2-3h4l2 3"/></svg></span><span class="set-txt">Изменить фотографию</span></button>
       </div>
