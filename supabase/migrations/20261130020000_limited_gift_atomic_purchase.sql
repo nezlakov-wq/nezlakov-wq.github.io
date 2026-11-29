@@ -1,3 +1,37 @@
+-- Serialize draft edits against publication so no item can be added after the
+-- publish operation has taken its final item count.
+create or replace function public.limited_release_add_item(
+  p_release_id uuid,
+  p_gift_id text,
+  p_rarity text,
+  p_supply integer,
+  p_price numeric,
+  p_card_url text default null,
+  p_animation_url text default null,
+  p_sort_order integer default 0
+) returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare v_id uuid;
+begin
+  if auth.uid() is distinct from '852d1d07-897e-4fb0-af14-8530b2c4dd8a'::uuid then
+    raise exception 'Недостаточно прав';
+  end if;
+  perform 1 from public.gift_releases
+  where id=p_release_id and status='draft'
+  for update;
+  if not found then raise exception 'Можно редактировать только черновик выпуска'; end if;
+  insert into public.gift_release_items(
+    release_id,gift_id,rarity,supply,price,card_url,animation_url,sort_order
+  ) values (
+    p_release_id,p_gift_id,p_rarity,p_supply,p_price,p_card_url,p_animation_url,coalesce(p_sort_order,0)
+  ) returning id into v_id;
+  return v_id;
+end;
+$$;
+
 -- Limited Edition atomic purchase, serial minting, and one-way seasonal closure.
 -- This migration is staged for review and is not applied to production.
 
