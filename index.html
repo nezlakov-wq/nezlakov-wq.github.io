@@ -2953,6 +2953,7 @@ body::after {
       <div class="gift-balance"><span id="giftBalance"></span></div>
     </div>
     <div id="giftList" class="gift-grid"></div>
+    <div id="limitedGiftStore" style="margin-top:16px"></div>
   </div>
 </div>
 <div class="modal-overlay" id="giftConfirm" onclick="if(event.target===this)closeGiftConfirm()">
@@ -3588,16 +3589,52 @@ async function openGifts() {
   if (!activeChatId) return toast('Сначала открой чат');
   if (currentConv()?.is_group) return toast('Подарки отправляются только в личных чатах');
   await loadGifts();
-  renderGiftList();
+  await renderGiftList();
   document.getElementById('giftModal').style.display = 'flex';
 }
-function renderGiftList() {
+async function renderGiftList() {
   document.getElementById('giftBalance').innerHTML = '' + COIN_IMG + ' ' + Number(me.balance || 0).toFixed(2);
   document.getElementById('giftList').innerHTML = giftList.map(g => `
     <button class="gift-tile" onclick="pickGift(${jsStringAttr(g.id)})">
       <div class="gift-tile-em">${giftArt(g)}</div>
       <div class="gift-tile-price">${COIN_IMG} ${g.price}</div>
     </button>`).join('');
+  await renderLimitedGiftStore();
+}
+async function renderLimitedGiftStore() {
+  const box = document.getElementById('limitedGiftStore');
+  if (!box) return;
+  box.innerHTML = '<div style="font-weight:700;margin-bottom:8px">LIMITED EDITION</div><div style="opacity:.65;font-size:12px">Загрузка выпусков…</div>';
+  const { data, error } = await sb.rpc('limited_release_list');
+  if (error) { box.innerHTML = '<div style="font-weight:700;margin-bottom:8px">LIMITED EDITION</div><div style="opacity:.7;font-size:12px">Коллекции временно недоступны</div>'; return; }
+  const releases = (Array.isArray(data) ? data : []).filter(r => r.status === 'published');
+  if (!releases.length) { box.innerHTML = ''; return; }
+  box.innerHTML = '<div style="font-weight:700;margin:4px 0 10px">LIMITED EDITION</div>' + releases.map(r => {
+    const cards = (r.items || []).map(i => {
+      const remaining = Math.max(0, Number(i.remaining || 0)), sold = remaining === 0;
+      const gift = giftList.find(g => g.id === i.gift_id);
+      const art = gift ? giftArt(gift) : esc(i.emoji || '🎁');
+      const serial = Number(i.minted_count || 0) + 1;
+      return '<div style="display:flex;align-items:center;gap:12px;padding:12px;margin:7px 0;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.035)"><div style="font-size:30px;min-width:42px;text-align:center">'+art+'</div><div style="flex:1;min-width:0"><b>'+esc(i.name || i.gift_id)+'</b><div style="font-size:11px;opacity:.7;margin-top:3px">'+esc(i.rarity)+' · '+Number(i.minted_count||0)+'/'+Number(i.supply||0)+'</div><div style="font-size:11px;opacity:.65">Следующий экземпляр: #'+String(serial).padStart(3,'0')+'</div><div style="font-size:12px;margin-top:4px">'+(sold?'<b style="color:#ff7777">SOLD OUT</b>':'Осталось '+remaining+' · '+COIN_IMG+' '+Number(i.price).toFixed(2))+'</div></div><button '+(sold?'disabled':'onclick="buyLimitedGift('+jsStringAttr(i.id)+')"')+' style="border:0;border-radius:10px;padding:9px 11px;background:'+(sold?'rgba(255,255,255,.08)':'#5b7fff')+';color:white;font-weight:700">'+(sold?'Распродано':'Купить')+'</button></div>';
+    }).join('');
+    return '<div style="font-size:13px;font-weight:650;margin:10px 0 4px">'+esc(r.name)+'</div><div style="font-size:11px;opacity:.55;margin-bottom:5px">'+esc(r.season || '')+'</div>'+cards;
+  }).join('');
+}
+async function buyLimitedGift(releaseItemId) {
+  if (!activeChatId || currentConv()?.is_group) return toast('Откройте личный чат для отправки подарка');
+  const button = event?.currentTarget;
+  if (button) button.disabled = true;
+  const { data, error } = await sb.rpc('limited_release_purchase', { p_release_item_id: releaseItemId, p_conv: activeChatId });
+  if (error) {
+    if (button) button.disabled = false;
+    const message = error.message || '';
+    return toast(message.includes('Not enough') ? 'Недостаточно токенов' : message.includes('SOLD OUT') ? 'Тираж закончился' : 'Не удалось купить: ' + message);
+  }
+  await loadMe(me.id);
+  closeGifts();
+  await loadMessages(activeChatId);
+  await loadConversations();
+  toast('Подарок куплен · экземпляр #'+String(data?.serial_number || '').padStart(3,'0')+' 🎁');
 }
 // ── Анимированные подарки: SVG-сцены + CSS (без внешних файлов) ──
 const GA_CSS = `
@@ -6660,11 +6697,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* LIMITED GIFT RELEASE ADMIN */
 let activeLimitedReleaseId = null, limitedDraftItems = [];
 function renderLimitedGiftChoices(){const s=document.getElementById('grGift');if(s)s.innerHTML=giftList.map(g=>'<option value="'+escAttr(g.id)+'">'+esc(g.name)+' · '+esc(g.id)+'</option>').join('');}
-async function limitedCreateRelease(){if(adminRole!=='owner')return toast('Недостаточно прав');const name=document.getElementById('grName').value.trim(),slug=document.getElementById('grSlug').value.trim().toLowerCase(),season=document.getElementById('grSeason').value.trim(),box=document.getElementById('grStatus');box.textContent='Создаю черновик…';const {data,error}=await sb.rpc('limited_release_create',{p_name:name,p_slug:slug,p_season:season||null});if(error){box.textContent='Ошибка: '+error.message;return;}activeLimitedReleaseId=data;limitedDraftItems=[];document.getElementById('grItems').textContent='Черновик создан · '+data;box.textContent='Черновик готов. Добавьте подарки и опубликуйте выпуск.';await renderLimitedReleases();}
+async async function limitedCreateRelease(){if(adminRole!=='owner')return toast('Недостаточно прав');const name=document.getElementById('grName').value.trim(),slug=document.getElementById('grSlug').value.trim().toLowerCase(),season=document.getElementById('grSeason').value.trim(),box=document.getElementById('grStatus');box.textContent='Создаю черновик…';const {data,error}=await sb.rpc('limited_release_create',{p_name:name,p_slug:slug,p_season:season||null});if(error){box.textContent='Ошибка: '+error.message;return;}activeLimitedReleaseId=data;limitedDraftItems=[];document.getElementById('grItems').textContent='Черновик создан · '+data;box.textContent='Черновик готов. Добавьте подарки и опубликуйте выпуск.';await renderLimitedReleases();}
 async function limitedAddReleaseItem(){if(adminRole!=='owner')return toast('Недостаточно прав');if(!activeLimitedReleaseId)return toast('Сначала создайте или выберите черновик');const giftId=document.getElementById('grGift').value,g=giftList.find(x=>x.id===giftId),supply=Number(document.getElementById('grSupply').value),price=Number(document.getElementById('grPrice').value||g?.price||0);if(!Number.isInteger(supply)||supply<1||supply>1000000||!Number.isFinite(price)||price<0)return toast('Проверьте тираж и цену');const args={p_release_id:activeLimitedReleaseId,p_gift_id:giftId,p_rarity:document.getElementById('grRarity').value,p_supply:supply,p_price:price,p_card_url:document.getElementById('grCardUrl').value.trim()||null,p_animation_url:document.getElementById('grAnimUrl').value.trim()||null,p_sort_order:limitedDraftItems.length};const {error}=await sb.rpc('limited_release_add_item',args);if(error)return toast('Не удалось добавить: '+error.message);limitedDraftItems.push({name:g?.name||giftId,rarity:args.p_rarity,supply,price});document.getElementById('grItems').textContent=limitedDraftItems.map(x=>x.name+' · '+x.rarity+' · '+x.supply+' шт.').join(' | ');toast('Подарок добавлен в черновик');await renderLimitedReleases();}
 async function limitedPublishRelease(){if(adminRole!=='owner')return toast('Недостаточно прав');if(!activeLimitedReleaseId)return toast('Сначала создайте или выберите черновик');if(!confirm('Опубликовать выпуск? После публикации состав и тираж изменить нельзя.'))return;const {data,error}=await sb.rpc('limited_release_publish',{p_release_id:activeLimitedReleaseId});if(error)return toast('Ошибка публикации: '+error.message);document.getElementById('grStatus').textContent=data||'Выпуск опубликован';activeLimitedReleaseId=null;limitedDraftItems=[];document.getElementById('grItems').textContent='';await renderLimitedReleases();}
-async function renderLimitedReleases(){const box=document.getElementById('grHistory');if(!box)return;box.textContent='Загрузка…';const {data,error}=await sb.rpc('limited_release_list');if(error){box.textContent='Ошибка: '+error.message;return;}if(!Array.isArray(data)||!data.length){box.textContent='Выпусков пока нет';return;}box.innerHTML=data.map(r=>{const items=Array.isArray(r.items)?r.items:[],detail=items.map(i=>{const rem=Math.max(0,Number(i.remaining||0)),sold=rem===0;return '<div style="padding:6px 0;border-top:1px solid rgba(127,127,127,.14)"><b>'+esc(i.name||i.gift_id)+'</b> · '+esc(i.rarity)+'<div style="opacity:.72">'+Number(i.minted_count||0)+'/'+Number(i.supply||0)+' · '+(sold?'<b style="color:#ff6961">SOLD OUT</b>':'осталось '+rem)+'</div></div>';}).join(''),state=r.status==='draft'?'ЧЕРНОВИК':r.status==='ended'?'ЗАВЕРШЁН':'ОПУБЛИКОВАН';return '<div style="padding:10px 0;border-bottom:1px solid rgba(127,127,127,.2)"><b>'+esc(r.name)+'</b> <span style="font-size:11px;opacity:.65">'+state+'</span><div style="opacity:.65;font-size:12px">'+esc(r.season||r.slug)+'</div>'+detail+(r.status==='draft'?'<button type="button" onclick="limitedSelectDraft('+jsStringAttr(r.id)+')" style="margin-top:7px;padding:7px 10px;border:0;border-radius:9px;background:rgba(127,127,127,.18);color:inherit">Продолжить черновик</button>':'')+'</div>';}).join('');}
-async function limitedSelectDraft(id){if(adminRole!=='owner')return toast('Недостаточно прав');const {data,error}=await sb.rpc('limited_release_list');if(error)return toast(error.message);const r=(data||[]).find(x=>x.id===id);if(!r||r.status!=='draft')return toast('Черновик недоступен');activeLimitedReleaseId=id;limitedDraftItems=(r.items||[]).map(i=>({name:i.name,rarity:i.rarity,supply:i.supply,price:i.price}));document.getElementById('grItems').textContent=limitedDraftItems.map(x=>x.name+' · '+x.rarity+' · '+x.supply+' шт.').join(' | ');document.getElementById('grStatus').textContent='Выбран черновик: '+r.name;}
+async async function renderLimitedReleases(){const box=document.getElementById('grHistory');if(!box)return;box.textContent='Загрузка…';const {data,error}=await sb.rpc('limited_release_list');if(error){box.textContent='Ошибка: '+error.message;return;}if(!Array.isArray(data)||!data.length){box.textContent='Выпусков пока нет';return;}box.innerHTML=data.map(r=>{const items=Array.isArray(r.items)?r.items:[],detail=items.map(i=>{const rem=Math.max(0,Number(i.remaining||0)),sold=rem===0;return '<div style="padding:6px 0;border-top:1px solid rgba(127,127,127,.14)"><b>'+esc(i.name||i.gift_id)+'</b> · '+esc(i.rarity)+'<div style="opacity:.72">'+Number(i.minted_count||0)+'/'+Number(i.supply||0)+' · '+(sold?'<b style="color:#ff6961">SOLD OUT</b>':'осталось '+rem)+'</div></div>';}).join(''),state=r.status==='draft'?'ЧЕРНОВИК':r.status==='ended'?'ЗАВЕРШЁН':'ОПУБЛИКОВАН';return '<div style="padding:10px 0;border-bottom:1px solid rgba(127,127,127,.2)"><b>'+esc(r.name)+'</b> <span style="font-size:11px;opacity:.65">'+state+'</span><div style="opacity:.65;font-size:12px">'+esc(r.season||r.slug)+'</div>'+detail+(r.status==='draft'?'<button type="button" onclick="limitedSelectDraft('+jsStringAttr(r.id)+')" style="margin-top:7px;padding:7px 10px;border:0;border-radius:9px;background:rgba(127,127,127,.18);color:inherit">Продолжить черновик</button>':'')+'</div>';}).join('');}
+async async function limitedSelectDraft(id){if(adminRole!=='owner')return toast('Недостаточно прав');const {data,error}=await sb.rpc('limited_release_list');if(error)return toast(error.message);const r=(data||[]).find(x=>x.id===id);if(!r||r.status!=='draft')return toast('Черновик недоступен');activeLimitedReleaseId=id;limitedDraftItems=(r.items||[]).map(i=>({name:i.name,rarity:i.rarity,supply:i.supply,price:i.price}));document.getElementById('grItems').textContent=limitedDraftItems.map(x=>x.name+' · '+x.rarity+' · '+x.supply+' шт.').join(' | ');document.getElementById('grStatus').textContent='Выбран черновик: '+r.name;}
 let adminRole = null; // 'owner' | 'mod' | null
 async function adminSetMod(make) {
   const u = document.getElementById('modUser').value.trim().replace(/^@/, '');
