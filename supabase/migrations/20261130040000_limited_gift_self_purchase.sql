@@ -77,3 +77,67 @@ revoke all on function public.limited_release_purchase_self(uuid) from public, a
 revoke all on function public.limited_release_my_instances() from public, anon;
 grant execute on function public.limited_release_purchase_self(uuid) to authenticated;
 grant execute on function public.limited_release_my_instances() to authenticated;
+
+
+-- Attach the matching repository card art to existing exact-name gift IDs.
+update public.gift_release_items
+set card_url = 'assets/gifts/' || gift_id || '.jpg'
+where gift_id in ('rose','heart','rocket')
+  and card_url is null;
+
+-- Expose optional card/animation assets to the store renderer.
+create or replace function public.limited_release_list()
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $function$
+declare v_result jsonb;
+begin
+  if auth.uid() is null then raise exception 'Требуется вход'; end if;
+
+  select coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
+    'id',r.id,'slug',r.slug,'name',r.name,'season',r.season,'status',r.status,
+    'published_at',r.published_at,
+    'items',coalesce((
+      select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
+        'id',i.id,'gift_id',i.gift_id,'name',g.name,'emoji',g.emoji,
+        'rarity',i.rarity,'supply',i.supply,'minted_count',i.minted_count,
+        'price',i.price,'remaining',i.supply-i.minted_count,
+        'card_url',i.card_url,'animation_url',i.animation_url
+      ) order by i.sort_order,i.created_at)
+      from public.gift_release_items i
+      join public.gifts g on g.id=i.gift_id
+      where i.release_id=r.id
+    ),'[]'::jsonb)
+  ) order by r.published_at desc),'[]'::jsonb)
+  into v_result
+  from public.gift_releases r
+  where r.status in ('published','ended')
+    and auth.uid() <> '852d1d07-897e-4fb0-af14-8530b2c4dd8a'::uuid;
+
+  if auth.uid() = '852d1d07-897e-4fb0-af14-8530b2c4dd8a'::uuid then
+    select coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
+      'id',r.id,'slug',r.slug,'name',r.name,'season',r.season,'status',r.status,
+      'published_at',r.published_at,
+      'items',coalesce((
+        select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
+          'id',i.id,'gift_id',i.gift_id,'name',g.name,'emoji',g.emoji,
+          'rarity',i.rarity,'supply',i.supply,'minted_count',i.minted_count,
+          'price',i.price,'remaining',i.supply-i.minted_count,
+          'card_url',i.card_url,'animation_url',i.animation_url
+        ) order by i.sort_order,i.created_at)
+        from public.gift_release_items i
+        join public.gifts g on g.id=i.gift_id
+        where i.release_id=r.id
+      ),'[]'::jsonb)
+    ) order by r.created_at desc),'[]'::jsonb)
+    into v_result from public.gift_releases r;
+  end if;
+  return v_result;
+end;
+$function$;
+
+revoke all on function public.limited_release_list() from public, anon;
+grant execute on function public.limited_release_list() to authenticated;
