@@ -3628,10 +3628,10 @@ async function renderLimitedGiftStore() {
     const cards = (r.items || []).map(i => {
       const remaining = Math.max(0, Number(i.remaining || 0)), sold = remaining === 0;
       const gift = giftList.find(g => g.id === i.gift_id);
-      const cardUrl = typeof i.card_url === 'string' && /^assets\\/gifts\\/[a-z]+\\.jpg$/.test(i.card_url) ? i.card_url : '';
+      const cardUrl = typeof i.card_url === 'string' && /^assets\/gifts\/[a-z]+\.jpg$/.test(i.card_url) ? i.card_url : '';
       const art = cardUrl ? '<img src=\"'+escAttr(cardUrl)+'\" alt=\"\" style=\"width:48px;height:48px;object-fit:contain\" loading=\"lazy\">' : (gift ? giftArt(gift) : esc(i.emoji || '🎁'));
       const serial = Number(i.minted_count || 0) + 1;
-      return '<div style="display:flex;align-items:center;gap:12px;padding:12px;margin:7px 0;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.035)"><div style="font-size:30px;min-width:42px;text-align:center">'+art+'</div><div style="flex:1;min-width:0"><b>'+esc(i.name || i.gift_id)+'</b><div style="font-size:11px;opacity:.7;margin-top:3px">'+esc(i.rarity)+' · '+Number(i.minted_count||0)+'/'+Number(i.supply||0)+'</div><div style="font-size:11px;opacity:.65">Следующий экземпляр: #'+String(serial).padStart(3,'0')+'</div><div style="font-size:12px;margin-top:4px">'+(sold?'<b style="color:#ff7777">SOLD OUT</b>':'Осталось '+remaining+' · '+COIN_IMG+' '+Number(i.price).toFixed(2))+'</div></div><button '+(sold?'disabled':'onclick="buyLimitedGift('+jsStringAttr(i.id)+',event)"')+' style="border:0;border-radius:10px;padding:9px 11px;background:'+(sold?'rgba(255,255,255,.08)':'#5b7fff')+';color:white;font-weight:700">'+(sold?'Распродано':'Купить')+'</button></div>';
+      return '<div style="display:flex;align-items:center;gap:12px;padding:12px;margin:7px 0;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.035)"><div style="font-size:30px;min-width:42px;text-align:center">'+art+'</div><div style="flex:1;min-width:0"><b>'+esc(i.name || i.gift_id)+'</b><div style="font-size:11px;opacity:.7;margin-top:3px">'+esc(i.rarity)+' · '+Number(i.minted_count||0)+'/'+Number(i.supply||0)+'</div><div style="font-size:11px;opacity:.65">Следующий экземпляр: #'+String(serial).padStart(3,'0')+'</div><div style="font-size:12px;margin-top:4px">'+(sold?'<b style="color:#ff7777">SOLD OUT</b>':'Осталось '+remaining+' · '+COIN_IMG+' '+Number(i.price).toFixed(2))+'</div></div><button '+(sold?'disabled':'onclick="buyLimitedGift('+jsStringAttr(i.id)+',event)"')+' style="border:0;border-radius:10px;padding:9px 11px;background:'+(sold?'rgba(255,255,255,.08)':'#5b7fff')+';color:white;font-weight:700">'+(sold?'Распродано':(limitedPurchaseMode === 'self' ? 'Купить себе' : 'Купить'))+'</button></div>';
     }).join('');
     return '<div style="font-size:13px;font-weight:650;margin:10px 0 4px">'+esc(r.name)+'</div><div style="font-size:11px;opacity:.55;margin-bottom:5px">'+esc(r.season || '')+'</div>'+cards;
   }).join('');
@@ -3652,7 +3652,6 @@ async function buyLimitedGift(releaseItemId, ev) {
   await loadMe(me.id);
   closeGifts();
   if (selfPurchase) {
-    closeGifts();
     await openMyCollectibles();
     toast('Подарок добавлен в твою коллекцию · #'+String(data?.serial_number || '').padStart(3,'0')+' 🎁');
   } else {
