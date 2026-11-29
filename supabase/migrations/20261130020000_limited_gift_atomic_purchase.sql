@@ -44,10 +44,12 @@ begin
   limit 1;
   if v_recipient is null then raise exception 'Получатель не найден'; end if;
 
+  -- Lock the release first: an owner cannot end it while a purchase is in flight.
   select r.status into v_release_status
   from public.gift_release_items i
   join public.gift_releases r on r.id = i.release_id
-  where i.id = p_release_item_id;
+  where i.id = p_release_item_id
+  for share of r;
   if not found or v_release_status <> 'published' then
     raise exception 'Выпуск больше не продаётся';
   end if;
@@ -58,10 +60,6 @@ begin
   where i.id = p_release_item_id
   for update;
   if not found then raise exception 'Подарок не найден'; end if;
-
-  select r.status into v_release_status
-  from public.gift_releases r where r.id = v_item.release_id;
-  if v_release_status <> 'published' then raise exception 'Выпуск больше не продаётся'; end if;
   if v_item.minted_count >= v_item.supply then raise exception 'SOLD OUT'; end if;
 
   select p.balance into v_balance
