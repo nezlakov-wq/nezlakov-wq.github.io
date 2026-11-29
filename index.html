@@ -2717,6 +2717,33 @@ body::after {
       <button class="set-item" onclick="switchSettingsTab('adminban')"><span class="set-txt">Выдача банов</span><span class="set-chev">›</span></button>
       <button class="set-item" id="admBtnReports" style="display:none" onclick="switchSettingsTab('adminreports')"><span class="set-txt">Жалобы и апелляции</span><span class="set-chev">›</span></button>
       <button class="set-item" id="admBtnMods" style="display:none" onclick="switchSettingsTab('adminmods')"><span class="set-txt">Добавить администратора</span><span class="set-chev">›</span></button>
+      <button class="set-item" id="admBtnGiftReleases" style="display:none" onclick="switchSettingsTab('admingifts')"><span class="set-txt">🎁 Выпустить подарки</span><span class="set-chev">›</span></button>
+    </div>
+    <div id="setAdminGifts" style="display:none">
+      <div class="set-row" style="flex-direction:column;align-items:stretch;gap:9px;padding:14px">
+        <div class="set-label">Новый выпуск Limited Edition</div>
+        <input id="grName" maxlength="80" placeholder="Название коллекции" style="font-size:16px;width:100%;padding:10px;border-radius:10px;border:0;background:rgba(127,127,127,.15);color:inherit">
+        <input id="grSlug" maxlength="64" placeholder="slug-коллекции (латиницей)" autocapitalize="none" style="font-size:16px;width:100%;padding:10px;border-radius:10px;border:0;background:rgba(127,127,127,.15);color:inherit">
+        <input id="grSeason" maxlength="80" placeholder="Сезон, например Новый год 2027" style="font-size:16px;width:100%;padding:10px;border-radius:10px;border:0;background:rgba(127,127,127,.15);color:inherit">
+        <button type="button" onclick="limitedCreateRelease()" style="padding:11px;border:0;border-radius:12px;background:var(--accent);color:white;font-size:15px">Создать черновик</button>
+        <div id="grStatus" style="font-size:13px;opacity:.75">Выпуск сначала создаётся как черновик. Публикация необратима.</div>
+      </div>
+      <div class="set-row" style="flex-direction:column;align-items:stretch;gap:9px;padding:14px">
+        <div class="set-label">Добавить подарок в выбранный черновик</div>
+        <select id="grGift" style="font-size:16px;padding:10px;border-radius:10px;border:0;background:rgba(127,127,127,.15);color:inherit"></select>
+        <select id="grRarity" style="font-size:16px;padding:10px;border-radius:10px;border:0;background:rgba(127,127,127,.15);color:inherit"><option value="EPIC">EPIC</option><option value="LEGENDARY">LEGENDARY</option><option value="LIMITED">LIMITED</option></select>
+        <input id="grSupply" type="number" min="1" max="1000000" step="1" value="500" placeholder="Тираж" style="font-size:16px;padding:10px;border-radius:10px;border:0;background:rgba(127,127,127,.15);color:inherit">
+        <input id="grPrice" type="number" min="0" step="0.01" placeholder="Цена в токенах" style="font-size:16px;padding:10px;border-radius:10px;border:0;background:rgba(127,127,127,.15);color:inherit">
+        <input id="grCardUrl" type="url" placeholder="Ссылка на карточку (необязательно)" style="font-size:14px;padding:10px;border-radius:10px;border:0;background:rgba(127,127,127,.15);color:inherit">
+        <input id="grAnimUrl" type="url" placeholder="Ссылка на MP4-анимацию (необязательно)" style="font-size:14px;padding:10px;border-radius:10px;border:0;background:rgba(127,127,127,.15);color:inherit">
+        <button type="button" onclick="limitedAddReleaseItem()" style="padding:11px;border:0;border-radius:12px;background:rgba(127,127,127,.18);color:inherit;font-size:15px">Добавить в выпуск</button>
+        <button type="button" onclick="limitedPublishRelease()" style="padding:11px;border:0;border-radius:12px;background:#20a66a;color:white;font-size:15px">Опубликовать выпуск</button>
+        <div id="grItems" style="font-size:13px;opacity:.8"></div>
+      </div>
+      <div class="set-row" style="flex-direction:column;align-items:stretch;gap:8px;padding:14px">
+        <div class="set-label">История выпусков и тиражи</div><div id="grHistory" style="font-size:13px">Загрузка…</div>
+        <button type="button" onclick="renderLimitedReleases()" style="padding:9px;border:0;border-radius:10px;background:rgba(127,127,127,.15);color:inherit">Обновить</button>
+      </div>
     </div>
     <div id="setAdminReports" style="display:none">
       <div class="set-row" style="flex-direction:column;align-items:stretch;gap:6px;padding:14px">
@@ -6596,7 +6623,7 @@ async function openSettings() {
   document.getElementById('setAdminBtn').style.display = adminRole ? '' : 'none';
   document.getElementById('admBtnReports').style.display = adminRole ? '' : 'none';
   const isOwnerRole = adminRole === 'owner';
-  for (const id of ['admBtnStats', 'admBtnLog', 'admBtnBadge', 'admBtnMods']) {
+  for (const id of ['admBtnStats', 'admBtnLog', 'admBtnBadge', 'admBtnMods', 'admBtnGiftReleases']) {
     document.getElementById(id).style.display = isOwnerRole ? '' : 'none';
   }
   badgeOf(me.id).then(l => { myBadge = l; renderProfPreview(); });
@@ -6627,9 +6654,17 @@ function applyAppLanguage(){
  const d=document.getElementById('languageDescription');if(d)d.textContent=t.choose;const note=document.getElementById('languageNote');if(note)note.textContent=t.note;
  ['Ru','En','Es'].forEach((suffix,i)=>{const el=document.getElementById('langCheck'+suffix);if(el)el.textContent=['ru','en','es'][i]===lang?'✓':'';});
 }
-const SET_PANELS = { main: 'setMain', language: 'setLanguage', data: 'setData', datamem: 'setDataMem', notifs: 'setNotifs', devices: 'setDevices', privacy: 'setPrivacy', appearance: 'setAppearance', admin: 'setAdmin', adminstats: 'setAdminStats', adminlog: 'setAdminLog', adminbadge: 'setAdminBadge', adminban: 'setAdminBan', adminmods: 'setAdminMods', adminreports: 'setAdminReports' };
-const SET_TITLES = { main: 'Настройки', language: 'Язык', data: 'Мой профиль', datamem: 'Данные и память', notifs: 'Уведомления', devices: 'Устройства', privacy: 'Конфиденциальность', appearance: 'Оформление', admin: 'АдминПанель', adminstats: 'Статистика', adminlog: 'Журнал', adminbadge: 'Бейджи', adminban: 'Выдача банов', adminmods: 'Администраторы', adminreports: 'Жалобы и апелляции' };
+const SET_PANELS = { main: 'setMain', language: 'setLanguage', data: 'setData', datamem: 'setDataMem', notifs: 'setNotifs', devices: 'setDevices', privacy: 'setPrivacy', appearance: 'setAppearance', admin: 'setAdmin', adminstats: 'setAdminStats', adminlog: 'setAdminLog', adminbadge: 'setAdminBadge', adminban: 'setAdminBan', adminmods: 'setAdminMods', adminreports: 'setAdminReports', admingifts: 'setAdminGifts' };
+const SET_TITLES = { main: 'Настройки', language: 'Язык', data: 'Мой профиль', datamem: 'Данные и память', notifs: 'Уведомления', devices: 'Устройства', privacy: 'Конфиденциальность', appearance: 'Оформление', admin: 'АдминПанель', adminstats: 'Статистика', adminlog: 'Журнал', adminbadge: 'Бейджи', adminban: 'Выдача банов', adminmods: 'Администраторы', adminreports: 'Жалобы и апелляции', admingifts: 'Выпуск подарков' };
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',applyAppLanguage);else applyAppLanguage();
+/* LIMITED GIFT RELEASE ADMIN */
+let activeLimitedReleaseId = null, limitedDraftItems = [];
+function renderLimitedGiftChoices(){const s=document.getElementById('grGift');if(s)s.innerHTML=giftList.map(g=>'<option value="'+escAttr(g.id)+'">'+esc(g.name)+' · '+esc(g.id)+'</option>').join('');}
+async function limitedCreateRelease(){if(adminRole!=='owner')return toast('Недостаточно прав');const name=document.getElementById('grName').value.trim(),slug=document.getElementById('grSlug').value.trim().toLowerCase(),season=document.getElementById('grSeason').value.trim(),box=document.getElementById('grStatus');box.textContent='Создаю черновик…';const {data,error}=await sb.rpc('limited_release_create',{p_name:name,p_slug:slug,p_season:season||null});if(error){box.textContent='Ошибка: '+error.message;return;}activeLimitedReleaseId=data;limitedDraftItems=[];document.getElementById('grItems').textContent='Черновик создан · '+data;box.textContent='Черновик готов. Добавьте подарки и опубликуйте выпуск.';await renderLimitedReleases();}
+async function limitedAddReleaseItem(){if(adminRole!=='owner')return toast('Недостаточно прав');if(!activeLimitedReleaseId)return toast('Сначала создайте или выберите черновик');const giftId=document.getElementById('grGift').value,g=giftList.find(x=>x.id===giftId),supply=Number(document.getElementById('grSupply').value),price=Number(document.getElementById('grPrice').value||g?.price||0);if(!Number.isInteger(supply)||supply<1||supply>1000000||!Number.isFinite(price)||price<0)return toast('Проверьте тираж и цену');const args={p_release_id:activeLimitedReleaseId,p_gift_id:giftId,p_rarity:document.getElementById('grRarity').value,p_supply:supply,p_price:price,p_card_url:document.getElementById('grCardUrl').value.trim()||null,p_animation_url:document.getElementById('grAnimUrl').value.trim()||null,p_sort_order:limitedDraftItems.length};const {error}=await sb.rpc('limited_release_add_item',args);if(error)return toast('Не удалось добавить: '+error.message);limitedDraftItems.push({name:g?.name||giftId,rarity:args.p_rarity,supply,price});document.getElementById('grItems').textContent=limitedDraftItems.map(x=>x.name+' · '+x.rarity+' · '+x.supply+' шт.').join(' | ');toast('Подарок добавлен в черновик');await renderLimitedReleases();}
+async function limitedPublishRelease(){if(adminRole!=='owner')return toast('Недостаточно прав');if(!activeLimitedReleaseId)return toast('Сначала создайте или выберите черновик');if(!confirm('Опубликовать выпуск? После публикации состав и тираж изменить нельзя.'))return;const {data,error}=await sb.rpc('limited_release_publish',{p_release_id:activeLimitedReleaseId});if(error)return toast('Ошибка публикации: '+error.message);document.getElementById('grStatus').textContent=data||'Выпуск опубликован';activeLimitedReleaseId=null;limitedDraftItems=[];document.getElementById('grItems').textContent='';await renderLimitedReleases();}
+async function renderLimitedReleases(){const box=document.getElementById('grHistory');if(!box)return;box.textContent='Загрузка…';const {data,error}=await sb.rpc('limited_release_list');if(error){box.textContent='Ошибка: '+error.message;return;}if(!Array.isArray(data)||!data.length){box.textContent='Выпусков пока нет';return;}box.innerHTML=data.map(r=>{const items=Array.isArray(r.items)?r.items:[],detail=items.map(i=>{const rem=Math.max(0,Number(i.remaining||0)),sold=rem===0;return '<div style="padding:6px 0;border-top:1px solid rgba(127,127,127,.14)"><b>'+esc(i.name||i.gift_id)+'</b> · '+esc(i.rarity)+'<div style="opacity:.72">'+Number(i.minted_count||0)+'/'+Number(i.supply||0)+' · '+(sold?'<b style="color:#ff6961">SOLD OUT</b>':'осталось '+rem)+'</div></div>';}).join(''),state=r.status==='draft'?'ЧЕРНОВИК':r.status==='ended'?'ЗАВЕРШЁН':'ОПУБЛИКОВАН';return '<div style="padding:10px 0;border-bottom:1px solid rgba(127,127,127,.2)"><b>'+esc(r.name)+'</b> <span style="font-size:11px;opacity:.65">'+state+'</span><div style="opacity:.65;font-size:12px">'+esc(r.season||r.slug)+'</div>'+detail+(r.status==='draft'?'<button type="button" onclick="limitedSelectDraft('+jsStringAttr(r.id)+')" style="margin-top:7px;padding:7px 10px;border:0;border-radius:9px;background:rgba(127,127,127,.18);color:inherit">Продолжить черновик</button>':'')+'</div>';}).join('');}
+async function limitedSelectDraft(id){if(adminRole!=='owner')return toast('Недостаточно прав');const {data,error}=await sb.rpc('limited_release_list');if(error)return toast(error.message);const r=(data||[]).find(x=>x.id===id);if(!r||r.status!=='draft')return toast('Черновик недоступен');activeLimitedReleaseId=id;limitedDraftItems=(r.items||[]).map(i=>({name:i.name,rarity:i.rarity,supply:i.supply,price:i.price}));document.getElementById('grItems').textContent=limitedDraftItems.map(x=>x.name+' · '+x.rarity+' · '+x.supply+' шт.').join(' | ');document.getElementById('grStatus').textContent='Выбран черновик: '+r.name;}
 let adminRole = null; // 'owner' | 'mod' | null
 async function adminSetMod(make) {
   const u = document.getElementById('modUser').value.trim().replace(/^@/, '');
@@ -7005,6 +7040,7 @@ function switchSettingsTab(tab) {
     if (tab === 'adminban') renderAdminBans();
     if (tab === 'adminmods') renderAdminMods();
     if (tab === 'adminreports') renderAdminReports();
+    if (tab === 'admingifts') loadGifts().then(() => { renderLimitedGiftChoices(); renderLimitedReleases(); });
     if (tab === 'devices') renderDevicesList();
     if (tab === 'appearance') applyLayout();
     if (tab === 'datamem') renderDataMem();
