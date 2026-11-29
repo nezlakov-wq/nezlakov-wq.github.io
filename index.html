@@ -477,10 +477,11 @@ html,body{height:100%;font-family:-apple-system,'Inter',system-ui,sans-serif;bac
 .ga-float{animation:gaFloat 3s ease-in-out infinite}
 .ga-wobble{animation:gaWobble 2.6s ease-in-out infinite}
 @media (prefers-reduced-motion: reduce){.ga-bounce,.ga-spin,.ga-pulse,.ga-float,.ga-wobble{animation:none}}
-/* Магазин: лист со скроллом, сетка прокручивается целиком */
-#giftModal .gift-shop{max-height:88vh;display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
-#giftModal .gift-shop-head{flex:0 0 auto}
-#giftModal #giftList{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:2px 2px 18px}
+/* Магазин: единая прокрутка для обычных и LIMITED-подарков (включая iOS) */
+#giftModal .gift-shop{max-height:88vh;max-height:88dvh;display:block;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding-bottom:18px;touch-action:pan-y}
+#giftModal .gift-shop-head{position:sticky;top:0;z-index:3;flex:0 0 auto;background:var(--bg2);padding:4px 0 10px}
+#giftModal #giftList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));min-height:0;overflow:visible;padding:2px 2px 12px}
+#giftModal #limitedGiftStore{padding-bottom:8px;overflow:visible}
 /* Сияние за подарком и объём при покачивании */
 .gift-tile-em,.gift-msg-em,.gift-confirm-em{position:relative;display:inline-block;transform-style:preserve-3d}
 .gift-tile-em::before,.gift-msg-em::before,.gift-confirm-em::before{content:'';position:absolute;inset:-18%;border-radius:50%;background:radial-gradient(circle,rgba(91,127,255,.35),transparent 65%);z-index:-1;animation:gaGlow 2.4s ease-in-out infinite}
