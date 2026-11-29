@@ -7,9 +7,26 @@
 <title>Moonlit — Teddy Gift</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#11101a;color:#fff;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-body{background:radial-gradient(ellipse at 50% 43%,#4a344b 0%,#282235 38%,#11101a 78%)}
-#scene{position:fixed;inset:0;touch-action:none}canvas{display:block;width:100%;height:100%}
-.glow{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 25%,#09081170 100%)}
+body{background:radial-gradient(ellipse at 50% 43%,#45334d 0%,#282235 42%,#11101a 82%)}
+#stage{position:fixed;inset:0;display:grid;place-items:center;perspective:1000px;touch-action:none;overflow:hidden}
+.ambient{position:absolute;width:min(86vw,440px);height:min(86vw,440px);border-radius:50%;background:radial-gradient(circle,#d49acb25 0%,#a78aff0b 48%,transparent 72%);filter:blur(12px)}
+.bear-wrap{position:relative;width:min(88vw,430px);aspect-ratio:1/1.12;transform-style:preserve-3d;will-change:transform;user-select:none}
+.bear-svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 26px 24px #08050d88);transform-style:preserve-3d}
+.bear-svg .head{transform-box:fill-box;transform-origin:50% 78%;animation:headBob 4s ease-in-out infinite}
+.bear-svg .armL{transform-box:fill-box;transform-origin:80% 18%;animation:armIdleL 4s ease-in-out infinite}
+.bear-svg .armR{transform-box:fill-box;transform-origin:20% 18%;animation:armIdleR 4s ease-in-out infinite}
+.bear-svg .shine{animation:shine 3.8s ease-in-out infinite}
+@keyframes headBob{0%,100%{transform:rotate(-1deg) translateY(0)}50%{transform:rotate(1.2deg) translateY(-4px)}}
+@keyframes armIdleL{0%,100%{transform:rotate(0)}50%{transform:rotate(-2deg)}}
+@keyframes armIdleR{0%,100%{transform:rotate(0)}50%{transform:rotate(2deg)}}
+@keyframes shine{0%,100%{opacity:.55}50%{opacity:1}}
+.bear-wrap.hug .armL{animation:hugL .72s cubic-bezier(.2,.8,.2,1) both}
+.bear-wrap.hug .armR{animation:hugR .72s cubic-bezier(.2,.8,.2,1) both}
+.bear-wrap.hug .bear-svg{animation:squeeze .72s ease both}
+@keyframes hugL{to{transform:rotate(-35deg) translate(12px,16px)}}
+@keyframes hugR{to{transform:rotate(35deg) translate(-12px,16px)}}
+@keyframes squeeze{0%,100%{transform:scale(1)}45%{transform:scale(.965,1.035)}}
+.floor-shadow{position:absolute;bottom:5%;left:18%;width:64%;height:9%;border-radius:50%;background:#07050d88;filter:blur(22px);transform:rotateX(65deg);pointer-events:none}
 .top{position:fixed;top:calc(env(safe-area-inset-top) + 22px);left:0;right:0;text-align:center;pointer-events:none}
 .kicker{font-size:9px;letter-spacing:.25em;color:#e2c6e7;text-transform:uppercase;opacity:.8}
 .title{font-size:clamp(22px,6vw,29px);font-weight:650;letter-spacing:-.055em;margin-top:8px}
@@ -20,120 +37,79 @@ body{background:radial-gradient(ellipse at 50% 43%,#4a344b 0%,#282235 38%,#11101
 .star{color:#f4d18c;font-size:14px}.hint{font-size:9px;color:#b5a6bd;letter-spacing:.08em;text-transform:uppercase}
 .tap{pointer-events:auto;border:1px solid #f1d8f85c;background:linear-gradient(135deg,#e3b6ef35,#ffffff0d);color:#fff;border-radius:14px;padding:11px 20px;font-size:11px;font-weight:650;letter-spacing:.04em;backdrop-filter:blur(18px);cursor:pointer}
 .tap:active{transform:scale(.97)}
-@media(min-width:700px){.bottom{bottom:26px}.top{top:26px}}
+@media(min-width:700px){.bottom{bottom:26px}.top{top:26px}.bear-wrap{width:min(54vw,470px)}}
+@media(max-height:700px){.bear-wrap{width:min(72vh,340px)}.bottom{gap:7px}.top{top:calc(env(safe-area-inset-top) + 12px)}}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body>
-<div id="scene"></div><div class="glow"></div>
 <header class="top"><div class="kicker">MOONLIT COLLECTIBLE</div><div class="title">Мягкое чудо</div></header>
+<div id="stage">
+ <div class="ambient"></div><div class="floor-shadow"></div>
+ <div class="bear-wrap" id="bear">
+  <svg class="bear-svg" viewBox="0 0 420 470" role="img" aria-label="Иллюстрированный плюшевый мишка">
+   <defs>
+    <linearGradient id="fur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e7b77e"/><stop offset=".48" stop-color="#c88e5d"/><stop offset="1" stop-color="#8f5a43"/></linearGradient>
+    <linearGradient id="furHead" x1=".15" y1="0" x2=".85" y2="1"><stop stop-color="#f0c58f"/><stop offset=".58" stop-color="#d49b6a"/><stop offset="1" stop-color="#a96f4d"/></linearGradient>
+    <linearGradient id="muzzle" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#fff0d7"/><stop offset="1" stop-color="#dcb99a"/></linearGradient>
+    <linearGradient id="ear" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d18b83"/><stop offset="1" stop-color="#a85f65"/></linearGradient>
+    <linearGradient id="bow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e88ca9"/><stop offset="1" stop-color="#a74770"/></linearGradient>
+    <radialGradient id="light"><stop stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="3"/></filter>
+    <pattern id="grain" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="3" cy="5" r=".7" fill="#fff" opacity=".14"/><circle cx="12" cy="11" r=".6" fill="#593a30" opacity=".12"/><path d="M7 1l1 2M15 5l-1 2" stroke="#fff" stroke-opacity=".12" stroke-width=".8"/></pattern>
+   </defs>
+   <!-- rear ears -->
+   <g stroke="#80543f" stroke-width="5" stroke-linejoin="round">
+    <path d="M105 115C72 44 111 15 153 65C169 84 164 119 148 139Z" fill="url(#fur)"/>
+    <path d="M272 113C287 42 341 26 356 77C365 111 336 139 307 145Z" fill="url(#fur)"/>
+   </g>
+   <path d="M111 91C102 59 119 47 139 75C149 90 145 108 134 117Z" fill="url(#ear)"/>
+   <path d="M297 91C311 59 337 56 342 83C345 101 327 116 310 120Z" fill="url(#ear)"/>
+   <!-- body -->
+   <path d="M103 255C104 211 137 190 177 194L245 194C292 191 322 224 324 276L331 365C333 414 295 438 253 430L160 430C111 435 83 402 91 356Z" fill="url(#fur)" stroke="#80543f" stroke-width="6"/>
+   <path d="M103 255C104 211 137 190 177 194L245 194C292 191 322 224 324 276L331 365C333 414 295 438 253 430L160 430C111 435 83 402 91 356Z" fill="url(#grain)" opacity=".8"/>
+   <ellipse cx="212" cy="322" rx="72" ry="87" fill="#f1d2ad" opacity=".6"/>
+   <!-- legs -->
+   <path d="M107 369C76 368 62 392 70 421C77 450 122 457 157 437L172 414Z" fill="url(#fur)" stroke="#80543f" stroke-width="5"/>
+   <path d="M254 414L275 373C310 361 347 382 346 414C345 448 302 456 269 438Z" fill="url(#fur)" stroke="#80543f" stroke-width="5"/>
+   <ellipse cx="115" cy="425" rx="28" ry="17" fill="#e5bea0"/><ellipse cx="305" cy="425" rx="28" ry="17" fill="#e5bea0"/>
+   <!-- arms -->
+   <g class="armL"><path d="M111 228C74 228 54 258 63 294C70 324 96 346 123 338C146 331 151 307 138 283Z" fill="url(#fur)" stroke="#80543f" stroke-width="6"/><path d="M76 302C83 322 101 330 119 321" fill="none" stroke="#f2d1ae" stroke-width="7" stroke-linecap="round"/></g>
+   <g class="armR"><path d="M306 226C345 226 365 258 355 294C347 324 321 346 294 337C272 329 267 305 281 282Z" fill="url(#fur)" stroke="#80543f" stroke-width="6"/><path d="M342 302C334 322 316 330 298 320" fill="none" stroke="#f2d1ae" stroke-width="7" stroke-linecap="round"/></g>
+   <!-- head -->
+   <g class="head">
+    <path d="M91 150C91 91 140 57 210 58C280 57 330 96 330 158C330 224 282 267 210 267C137 267 91 220 91 150Z" fill="url(#furHead)" stroke="#80543f" stroke-width="6"/>
+    <path d="M91 150C91 91 140 57 210 58C280 57 330 96 330 158C330 224 282 267 210 267C137 267 91 220 91 150Z" fill="url(#grain)" opacity=".75"/>
+    <ellipse cx="153" cy="157" rx="11" ry="15" fill="#30212a"/><ellipse cx="267" cy="157" rx="11" ry="15" fill="#30212a"/>
+    <ellipse cx="149" cy="151" rx="3.5" ry="5" fill="#fff" class="shine"/><ellipse cx="263" cy="151" rx="3.5" ry="5" fill="#fff" class="shine"/>
+    <ellipse cx="210" cy="197" rx="62" ry="47" fill="url(#muzzle)" stroke="#b18467" stroke-width="3"/>
+    <ellipse cx="210" cy="181" rx="16" ry="11" fill="#39242a"/>
+    <path d="M210 191V207M210 207C201 219 187 219 181 210M210 207C219 219 233 219 239 210" fill="none" stroke="#65424a" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="133" cy="193" rx="17" ry="9" fill="#df8b88" opacity=".45"/><ellipse cx="287" cy="193" rx="17" ry="9" fill="#df8b88" opacity=".45"/>
+    <ellipse cx="155" cy="93" rx="48" ry="20" fill="url(#light)" opacity=".34" transform="rotate(-25 155 93)"/>
+   </g>
+   <!-- bow at neck, on top -->
+   <path d="M181 251C151 226 141 250 157 270C170 286 193 270 205 260Z" fill="url(#bow)" stroke="#8c3d61" stroke-width="4"/>
+   <path d="M239 251C269 226 279 250 263 270C250 286 227 270 215 260Z" fill="url(#bow)" stroke="#8c3d61" stroke-width="4"/>
+   <ellipse cx="210" cy="258" rx="14" ry="16" fill="#f3c58a" stroke="#9c674d" stroke-width="3"/>
+   <path d="M191 299C203 284 219 284 231 299C244 315 226 333 211 343C196 332 178 315 191 299Z" fill="#c85f83" stroke="#8c3d61" stroke-width="3"/>
+   <path d="M198 302C202 296 208 296 211 301" fill="none" stroke="#ffd8e4" stroke-width="3" stroke-linecap="round"/>
+   <!-- illustration highlights -->
+   <path d="M119 126C129 95 160 80 188 78" fill="none" stroke="#ffe0b6" stroke-width="7" stroke-linecap="round" opacity=".38"/>
+   <path d="M104 285C107 267 116 255 127 251" fill="none" stroke="#ffe0b6" stroke-width="6" stroke-linecap="round" opacity=".3"/>
+  </svg>
+ </div>
+</div>
 <section class="bottom">
  <div class="name">Плюшевый мишка</div><div class="sub">Маленький друг с большим сердцем</div>
  <div class="price"><span class="star">✦</span> 150 звёзд</div>
  <button class="tap" id="hug">Обнять мишку</button><div class="hint">Проведи пальцем, чтобы повернуть</div>
 </section>
-<script type="module">
-import * as THREE from 'three';
-const host=document.querySelector('#scene');
-const scene=new THREE.Scene();
-const camera=new THREE.PerspectiveCamera(33,innerWidth/innerHeight,.1,80);
-camera.position.set(0,.15,8.2);
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);
-renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;host.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xffe9e9,0x38283d,2.1));
-const key=new THREE.DirectionalLight(0xffe9d8,3.3);key.position.set(3,5,6);scene.add(key);
-const fill=new THREE.PointLight(0xc69bff,23,14);fill.position.set(-3,1,-2);scene.add(fill);
-const rim=new THREE.PointLight(0xffb5c8,17,11);rim.position.set(3,2,-3);scene.add(rim);
-const root=new THREE.Group();scene.add(root);
-const bear=new THREE.Group();root.add(bear);
-const mat=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-const fur=mat(0x986346,.98),furMid=mat(0xb17a55,.98),furLight=mat(0xc18d68,.98),inner=mat(0x8c5261,.95),muzzleMat=mat(0xe5c6a9,.96),pawMat=mat(0xd9b398,.96),eyeMat=mat(0x17141a,.15),noseMat=mat(0x292027,.23),bowMat=mat(0x9d526b,.55),gold=mat(0xe5c18b,.32,.45);
-const furGeo=new THREE.ConeGeometry(.006,.035,5,1);
-const dummy=new THREE.Object3D();
-let seed=9173;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
-function fuzzy(parent,material,pos,scale,count=1700){
- const group=new THREE.Group();group.position.set(...pos);parent.add(group);
- const core=new THREE.Mesh(new THREE.SphereGeometry(1,48,36),material);core.scale.set(...scale);group.add(core);
- const fibers=new THREE.InstancedMesh(furGeo,new THREE.MeshStandardMaterial({color:material.color,roughness:1}),count);
- const normal=new THREE.Vector3(),p=new THREE.Vector3(),q=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0);
- for(let i=0;i<count;i++){
-  const y=rand()*2-1,a=rand()*Math.PI*2,k=Math.sqrt(1-y*y);
-  const x=k*Math.cos(a),z=k*Math.sin(a);
-  p.set(x*scale[0],y*scale[1],z*scale[2]);
-  normal.set(x/scale[0],y/scale[1],z/scale[2]).normalize();
-  dummy.position.copy(p);dummy.quaternion.setFromUnitVectors(up,normal);
-  const len=.018+rand()*.028;dummy.scale.set(.55+rand()*.8,len/.035,.55+rand()*.8);
-  dummy.updateMatrix();fibers.setMatrixAt(i,dummy.matrix);
- }
- fibers.instanceMatrix.needsUpdate=true;group.add(fibers);return group;
-}
-function ball(parent,material,pos,scale,seg=40){const m=new THREE.Mesh(new THREE.SphereGeometry(1,seg,32),material);m.position.set(...pos);m.scale.set(...scale);parent.add(m);return m}
-function tube(parent,pts,r,material){const path=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));const m=new THREE.Mesh(new THREE.TubeGeometry(path,24,r,8,false),material);parent.add(m);return m}
-// Teddy silhouette: soft plush forms, with short fiber detail on every visible surface.
-fuzzy(bear,furMid,[0,-.55,0],[.78,1.02,.58],2600);
-fuzzy(bear,furLight,[0,-.48,.43],[.47,.62,.17],900);
-const head=new THREE.Group();head.position.set(0,.65,.02);bear.add(head);
-fuzzy(head,furMid,[0,.15,0],[.78,.74,.64],3000);
-for(const s of [-1,1]){
- fuzzy(head,furMid,[s*.59,.69,-.015],[.29,.32,.23],650);
- ball(head,inner,[s*.59,.69,.195],[.17,.2,.055]);
- // glassy eyes with tiny catchlights
- ball(head,eyeMat,[s*.265,.19,.578],[.067,.085,.045]);
- ball(head,new THREE.MeshBasicMaterial({color:0xffffff}),[s*.285,.225,.617],[.018,.022,.012],16);
-}
-// muzzle: two soft lobes, heart-shaped dark nose, tiny smile
-fuzzy(head,muzzleMat,[0,-.12,.57],[.36,.255,.22],700);
-ball(head,muzzleMat,[-.13,-.12,.735],[.19,.145,.12]);
-ball(head,muzzleMat,[.13,-.12,.735],[.19,.145,.12]);
-ball(head,noseMat,[0,.015,.837],[.105,.075,.065]);
-ball(head,new THREE.MeshBasicMaterial({color:0xffffff}),[-.03,.04,.888],[.022,.014,.01],12);
-tube(head,[[0,-.045,.84],[0,-.14,.86],[-.09,-.19,.83]],.012,noseMat);
-tube(head,[[0,-.14,.86],[.09,-.19,.83]],.012,noseMat);
-// Arms on independent pivots so the hug feels like a gift animation.
-const arms=[];
-for(const s of [-1,1]){
- const pivot=new THREE.Group();pivot.position.set(s*.62,-.08,.04);bear.add(pivot);
- fuzzy(pivot,furLight,[s*.18,-.27,.015],[.27,.51,.29],900);
- fuzzy(pivot,pawMat,[s*.23,-.64,.15],[.18,.15,.13],250);
- arms.push({pivot,side:s});
-}
-// Feet and subtle paw pads
-for(const s of [-1,1]){
- fuzzy(bear,furLight,[s*.46,-1.34,.08],[.39,.36,.4],750);
- ball(bear,pawMat,[s*.46,-1.43,.43],[.23,.16,.045]);
- for(let j=0;j<3;j++)ball(bear,fur,[s*.46+(j-1)*.09,-1.37,.478],[.025,.032,.012],12);
-}
-// Bow tie and little stitched heart badge
-const bow=new THREE.Group();bow.position.set(0,-.025,.67);bear.add(bow);
-const l=ball(bow,bowMat,[-.17,0,0],[.19,.13,.075]);l.rotation.z=-.35;
-const r=ball(bow,bowMat,[.17,0,0],[.19,.13,.075]);r.rotation.z=.35;
-ball(bow,gold,[0,0,.055],[.07,.075,.065]);
-const badge=ball(bear,bowMat,[.27,-.55,.59],[.13,.13,.035]);badge.rotation.z=-.2;
-const heartShape=new THREE.Shape();heartShape.moveTo(0,-.08);heartShape.bezierCurveTo(-.22,.08,-.2,.27,0,.17);heartShape.bezierCurveTo(.2,.27,.22,.08,0,-.08);
-const heart=new THREE.Mesh(new THREE.ShapeGeometry(heartShape),gold);heart.scale.set(.17,.17,.17);heart.position.set(.27,-.55,.63);bear.add(heart);
-// Soft contact shadow: no hard display pedestal, like a floating Telegram gift render.
-const shadowTexCanvas=document.createElement('canvas');shadowTexCanvas.width=shadowTexCanvas.height=128;
-const ctx=shadowTexCanvas.getContext('2d'),grad=ctx.createRadialGradient(64,64,3,64,64,62);grad.addColorStop(0,'rgba(8,5,12,.48)');grad.addColorStop(1,'rgba(8,5,12,0)');ctx.fillStyle=grad;ctx.fillRect(0,0,128,128);
-const shadowTex=new THREE.CanvasTexture(shadowTexCanvas);
-const shadow=new THREE.Mesh(new THREE.PlaneGeometry(3.2,1.1),new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.set(0,-1.83,0);root.add(shadow);
-// Floating tiny glints, kept sparse and soft.
-const glints=[];for(let i=0;i<16;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.012+rand()*.018,10,10),new THREE.MeshBasicMaterial({color:i%3===0?0xffd8a6:0xf5d9ff,transparent:true,opacity:.65}));const a=rand()*Math.PI*2,rr=1.45+rand()*.6;m.position.set(Math.cos(a)*rr,-.15+(rand()-.5)*2.1,Math.sin(a)*.35-.35);root.add(m);glints.push({m,y:m.position.y,p:rand()*6.28})}
-let dragging=false,lastX=0,lastY=0,rotY=0,rotX=0,hugAt=-10;
-renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});
-renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;rotY+=(e.clientX-lastX)*.009;rotX+=(e.clientY-lastY)*.003;rotX=THREE.MathUtils.clamp(rotX,-.2,.2);lastX=e.clientX;lastY=e.clientY});
-renderer.domElement.addEventListener('pointerup',()=>dragging=false);renderer.domElement.addEventListener('pointercancel',()=>dragging=false);
-document.querySelector('#hug').addEventListener('click',()=>hugAt=performance.now()/1000);
-const clock=new THREE.Clock();
-function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime(),since=t-hugAt;
- bear.position.y=Math.sin(t*1.25)*.035;bear.rotation.y=rotY+Math.sin(t*.32)*.055;bear.rotation.x=rotX;
- head.rotation.z=Math.sin(t*.7)*.025;head.rotation.x=Math.sin(t*.85)*.015;
- const hug=Math.max(0,1-since/1.2);
- for(const {pivot,side} of arms){pivot.rotation.z=(side<0?-.03:.03)+side*(hug*.82+Math.sin(t*1.1+side)*.018);pivot.rotation.x=-hug*.26}
- bear.scale.setScalar(1+Math.max(0,1-since/1.2)*Math.sin(Math.max(0,since)/1.2*Math.PI)*.035);
- glints.forEach(g=>{g.m.position.y=g.y+Math.sin(t*1.1+g.p)*.09;g.m.material.opacity=.35+(.3*Math.sin(t*1.7+g.p))});
- renderer.render(scene,camera)}
-animate();
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});
+<script>
+const wrap=document.querySelector('#bear'),stage=document.querySelector('#stage');
+let down=false,x=0,y=0,rx=0,ry=0,hugTimer;
+stage.addEventListener('pointerdown',e=>{down=true;x=e.clientX;y=e.clientY;stage.setPointerCapture(e.pointerId)});
+stage.addEventListener('pointermove',e=>{if(!down)return;ry+=(e.clientX-x)*.45;rx-=(e.clientY-y)*.25;rx=Math.max(-12,Math.min(12,rx));x=e.clientX;y=e.clientY;wrap.style.transform='rotateX('+rx+'deg) rotateY('+ry+'deg) translateZ(8px)'});
+stage.addEventListener('pointerup',()=>down=false);stage.addEventListener('pointercancel',()=>down=false);
+document.querySelector('#hug').addEventListener('click',()=>{wrap.classList.remove('hug');void wrap.offsetWidth;wrap.classList.add('hug');clearTimeout(hugTimer);hugTimer=setTimeout(()=>wrap.classList.remove('hug'),850)});
 </script>
 </body></html>
