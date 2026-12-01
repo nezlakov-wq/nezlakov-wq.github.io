@@ -3932,7 +3932,7 @@ const GA_CSS = `
 
 /* Нарисованные подарки: парение и мерцание, 30 кадров в секунду (18 шагов на каждые 0.6 с) */
 .gA-img{display:block;width:1em;height:1em;margin:0 auto;position:relative;}
-.gA-sprite{display:inline-block;width:1em;height:1em;margin:0 auto;border-radius:14px;background-image:url('assets/gifts/neon-collection.webp');background-repeat:no-repeat;background-size:400% 300%;animation:gPhBob 2.4s steps(18,end) infinite;filter:drop-shadow(0 8px 10px rgba(0,0,0,.4)) drop-shadow(0 0 12px rgba(164,139,255,.28));}
+
 .gA-img img{width:100%;height:100%;object-fit:contain;display:block;mix-blend-mode:screen;-webkit-mask-image:radial-gradient(closest-side,#000 62%,transparent 100%);mask-image:radial-gradient(closest-side,#000 62%,transparent 100%);animation:gPhBob 2.4s steps(18,end) infinite;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45)) drop-shadow(0 0 12px rgba(164,139,255,.28));}
 .gA-img img:nth-child(1){animation-delay:-.4s}
 @keyframes gPhBob{0%{transform:translateY(0) scale(1)}25%{transform:translateY(-6px) scale(1.02)}50%{transform:translateY(0) scale(1)}75%{transform:translateY(4px) scale(.99)}100%{transform:translateY(0) scale(1)}}
@@ -3954,16 +3954,9 @@ function giftArt(g, opts = {}) {
   ensureGiftArtCss();
   const U = Math.random().toString(36).slice(2, 8);
   const id = g?.id;
-  // Оригинальный лист из 12 карточек: 4 колонки × 3 ряда.
-  const GIFT_SPRITE = { rose:[0,0], heart:[1,0], bear:[2,0], star:[3,0], diamond:[0,1], cake:[1,1], rocket:[2,1], gift:[3,1], cat:[0,2], bouquet:[1,2], potion:[2,2], wand:[3,2] };
-  if (GIFT_SPRITE[id]) {
-    const [col,row] = GIFT_SPRITE[id];
-    const position = (col * 100 / 3) + '% ' + (row * 100 / 2) + '%';
-    return `<span class="gA gA-sprite" style="background-position:${position}" role="img" aria-label="${escAttr(g?.name || id)}"></span>`;
-  }
-  // Резервные изображения для старых подарков, не входящих в исходный лист.
-  const GIFT_IMG = { bottle: 'bottle' };
-  if (GIFT_IMG[id]) return `<span class="gA gA-img"><img src="assets/gifts/${GIFT_IMG[id]}.jpg" alt="" draggable="false"></span>`;
+  // Все 12 оригинальных карточек лежат отдельными файлами в assets/gifts.
+  const GIFT_IMG = { rose:'rose', heart:'heart', bear:'bear', star:'star', diamond:'diamond', cake:'cake', rocket:'rocket', gift:'gift', cat:'cat', bouquet:'bouquet', potion:'bottle', wand:'wand' };
+  if (GIFT_IMG[id]) return `<span class="gA gA-img"><img src="assets/gifts/${GIFT_IMG[id]}.jpg" alt="${escAttr(g?.name || id)}" draggable="false"></span>`;
   const emoji = g?.emoji || '🎁';
   let svg = '', cls = 'gA gA-' + escAttr(String(id || 'unknown'));
   switch (id) {
