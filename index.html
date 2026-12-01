@@ -3609,7 +3609,7 @@ async function openGifts() {
 }
 async function renderGiftList() {
   document.getElementById('giftBalance').innerHTML = '' + COIN_IMG + ' ' + Number(me.balance || 0).toFixed(2);
-  document.getElementById('giftList').innerHTML = (limitedPurchaseMode === 'self' ? [] : giftList).map(g => `
+  document.getElementById('giftList').innerHTML = [].map(g => `
     <button class="gift-tile" onclick="pickGift(${jsStringAttr(g.id)})">
       <div class="gift-tile-em">${giftArt(g)}</div>
       <div class="gift-tile-price">${COIN_IMG} ${g.price}</div>
@@ -3629,7 +3629,7 @@ async function renderLimitedGiftStore() {
       const remaining = Math.max(0, Number(i.remaining || 0)), sold = remaining === 0;
       const gift = giftList.find(g => g.id === i.gift_id);
       const cardUrl = typeof i.card_url === 'string' && /^assets\/gifts\/[a-z]+\.jpg$/.test(i.card_url) ? i.card_url : '';
-      const art = cardUrl ? '<img src=\"'+escAttr(cardUrl)+'\" alt=\"\" style=\"width:48px;height:48px;object-fit:contain\" loading=\"lazy\">' : (gift ? giftArt(gift) : esc(i.emoji || '🎁'));
+      const videoUrl = typeof i.animation_url === 'string' && (/^https:\/\//.test(i.animation_url) || /^assets\/[a-zA-Z0-9_./-]+\.mp4$/.test(i.animation_url)) ? i.animation_url : '';\n      const art = videoUrl ? '<video src=\"'+escAttr(videoUrl)+'\" autoplay muted loop playsinline preload=\"metadata\" style=\"width:64px;height:64px;object-fit:contain;border-radius:12px\"></video>' : (cardUrl ? '<img src=\"'+escAttr(cardUrl)+'\" alt=\"\" style=\"width:48px;height:48px;object-fit:contain\" loading=\"lazy\">' : (gift ? giftArt(gift) : esc(i.emoji || '🎁')));
       const serial = Number(i.minted_count || 0) + 1;
       return '<div style="display:flex;align-items:center;gap:12px;padding:12px;margin:7px 0;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.035)"><div style="font-size:30px;min-width:42px;text-align:center">'+art+'</div><div style="flex:1;min-width:0"><b>'+esc(i.name || i.gift_id)+'</b><div style="font-size:11px;opacity:.7;margin-top:3px">'+esc(i.rarity)+' · '+Number(i.minted_count||0)+'/'+Number(i.supply||0)+'</div><div style="font-size:11px;opacity:.65">Следующий экземпляр: #'+String(serial).padStart(3,'0')+'</div><div style="font-size:12px;margin-top:4px">'+(sold?'<b style="color:#ff7777">SOLD OUT</b>':'Осталось '+remaining+' · '+COIN_IMG+' '+Number(i.price).toFixed(2))+'</div></div><button '+(sold?'disabled':'onclick="buyLimitedGift('+jsStringAttr(i.id)+',event)"')+' style="border:0;border-radius:10px;padding:9px 11px;background:'+(sold?'rgba(255,255,255,.08)':'#5b7fff')+';color:white;font-weight:700">'+(sold?'Распродано':(limitedPurchaseMode === 'self' ? 'Купить себе' : 'Купить'))+'</button></div>';
     }).join('');
