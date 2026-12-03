@@ -2431,6 +2431,27 @@ body::after {
   display:none!important;
 }
 
+
+/* Moonlit mascot wardrobe */
+.mascot-overlay{position:fixed;inset:0;z-index:520;background:rgba(3,4,14,.78);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);display:none;align-items:flex-end;justify-content:center;padding:12px}
+.mascot-sheet{width:min(100%,520px);max-height:min(92dvh,820px);overflow:auto;border:1px solid rgba(190,177,255,.16);border-radius:28px;background:radial-gradient(120% 70% at 50% 0%,rgba(108,91,210,.25),transparent 65%),linear-gradient(180deg,#151426,#090a14);color:#f3f1ff;padding:18px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 28px 90px #0009}
+.mascot-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}.mascot-head h2{font-size:20px;letter-spacing:-.4px}.mascot-head p{font-size:12px;color:#a6a2c6;margin-top:3px}.mascot-close{margin-left:auto;width:36px;height:36px;border:0;border-radius:50%;background:#ffffff12;color:#fff;font-size:19px}
+.mascot-stage{position:relative;display:grid;place-items:center;min-height:250px;border:1px solid #b7a5ff20;border-radius:24px;overflow:hidden;background:radial-gradient(ellipse at 50% 85%,#6551c044,transparent 58%),radial-gradient(ellipse at 50% 20%,#36305f55,transparent 65%),#0b0c19}
+.mascot-stage:before,.mascot-stage:after{content:"✦";position:absolute;color:#a99aff;font-size:20px;animation:mascotTwinkle 2.4s ease-in-out infinite alternate}.mascot-stage:before{left:12%;top:20%}.mascot-stage:after{right:13%;top:32%;animation-delay:.8s}
+@keyframes mascotTwinkle{to{opacity:.3;transform:scale(.7) rotate(25deg)}}
+.mascot-art{width:205px;height:220px;overflow:visible;filter:drop-shadow(0 16px 28px #6b5bff45);animation:mascotFloat 3.2s ease-in-out infinite;cursor:pointer;touch-action:manipulation}
+@keyframes mascotFloat{0%,100%{transform:translateY(2px)}50%{transform:translateY(-8px)}}
+.mascot-art.waving{animation:mascotWave .65s ease-in-out 2}
+@keyframes mascotWave{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+.mascot-speech{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);padding:8px 13px;border:1px solid #bbaaff2a;border-radius:99px;background:#17152bdc;color:#dcd5ff;font-size:12px;white-space:nowrap}
+.mascot-section-title{font-size:13px;font-weight:700;color:#c9c3e9;margin:18px 2px 9px}
+.mascot-faces,.mascot-outfits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.mascot-choice{min-width:0;padding:10px 4px;border:1px solid #ffffff12;border-radius:15px;background:#ffffff08;color:#dedaf5;font:inherit;font-size:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}
+.mascot-choice .mc-emoji{font-size:23px;line-height:1.2}.mascot-choice.active{border-color:#a99affaa;background:#8b78ff20;box-shadow:0 0 0 1px #a99aff22 inset}.mascot-choice.locked{opacity:.62}
+.mascot-hint{margin-top:12px;font-size:11px;line-height:1.5;color:#8885a9;text-align:center}
+@media(min-width:641px){.mascot-overlay{align-items:center}.mascot-sheet{max-height:88vh}}
+@media(prefers-reduced-motion:reduce){.mascot-art,.mascot-stage:before,.mascot-stage:after{animation:none!important}}
+
 </style>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 </head>
@@ -2663,6 +2684,56 @@ body::after {
   </div>
 </div>
 
+
+<div class="mascot-overlay" id="mascotOverlay" onclick="if(event.target===this)closeMascotWardrobe()">
+  <section class="mascot-sheet" role="dialog" aria-modal="true" aria-labelledby="mascotTitle">
+    <div class="mascot-head"><div><h2 id="mascotTitle">Гардероб маскота</h2><p>Твой маленький спутник Moonlit</p></div><button class="mascot-close" onclick="closeMascotWardrobe()" aria-label="Закрыть">×</button></div>
+    <div class="mascot-stage">
+      <svg id="moonlitMascotArt" class="mascot-art" viewBox="0 0 240 250" role="img" aria-label="Медвежонок в тёмной толстовке" onclick="mascotReact('wave')">
+        <defs>
+          <linearGradient id="mHood" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#45416f"/><stop offset="1" stop-color="#17172d"/></linearGradient>
+          <linearGradient id="mFur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#514b79"/><stop offset="1" stop-color="#282641"/></linearGradient>
+          <linearGradient id="mMoon" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" /><stop offset="1" stop-color="#9d8aff"/></linearGradient>
+          <filter id="mGlow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <ellipse cx="120" cy="229" rx="73" ry="10" fill="#7e6aff" opacity=".18"/>
+        <path d="M47 103Q35 31 120 22Q205 31 193 103L181 191Q120 222 59 191Z" fill="url(#mHood)" stroke="#8274c7" stroke-width="2"/>
+        <circle cx="72" cy="55" r="29" fill="#302d4d" stroke="#9585ef" stroke-width="4"/><circle cx="168" cy="55" r="29" fill="#302d4d" stroke="#9585ef" stroke-width="4"/>
+        <circle cx="72" cy="55" r="17" fill="#19182c"/><circle cx="168" cy="55" r="17" fill="#19182c"/>
+        <path d="M55 108Q54 58 120 52Q186 58 185 108Q179 171 120 180Q61 171 55 108Z" fill="url(#mFur)" stroke="#171629" stroke-width="5"/>
+        <path d="M45 99Q44 32 120 19Q196 32 195 99Q176 76 120 74Q64 76 45 99Z" fill="url(#mHood)" stroke="#9585ef" stroke-width="3"/>
+        <path d="M89 119Q99 107 109 119" fill="none" stroke="#171629" stroke-width="5" stroke-linecap="round"/>
+        <path id="mascotEyeRight" d="M132 118Q143 107 154 118" fill="none" stroke="#b9b0ff" stroke-width="5" stroke-linecap="round"/>
+        <ellipse cx="120" cy="137" rx="22" ry="16" fill="#d9d3ef"/><path d="M116 132q4-5 8 0q-4 5-8 0" fill="#28233e"/><path id="mascotMouth" d="M120 139q-5 8-10 2m10-2q5 8 10 2" fill="none" stroke="#28233e" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M73 174Q120 153 167 174L181 224Q120 247 59 224Z" fill="#17172c" stroke="#5b548d" stroke-width="3"/>
+        <path d="M87 176Q120 190 153 176" fill="none" stroke="#7166a9" stroke-width="4"/>
+        <path d="M92 181L89 207M148 181L151 207" stroke="#8f82d6" stroke-width="3" stroke-linecap="round"/>
+        <path d="M106 207Q120 215 134 207" fill="none" stroke="#b4a8ff" stroke-width="2"/>
+        <path d="M155 192Q174 169 184 185Q193 200 174 211Q161 207 155 192Z" fill="url(#mMoon)" filter="url(#mGlow)"/>
+        <path d="M166 183Q160 198 178 203Q165 209 158 196Q156 188 166 183Z" fill="#26223f"/>
+        <path id="mascotHat" d="" fill="#8f78ff" stroke="#c7bbff" stroke-width="3"/>
+        <path id="mascotAccessory" d="" fill="none"/>
+      </svg>
+      <div class="mascot-speech" id="mascotSpeech">Привет! Рад тебя видеть ✨</div>
+    </div>
+    <div class="mascot-section-title">Эмоции</div>
+    <div class="mascot-faces">
+      <button class="mascot-choice active" onclick="mascotReact('happy')"><span class="mc-emoji">😊</span>Радость</button>
+      <button class="mascot-choice" onclick="mascotReact('wink')"><span class="mc-emoji">😉</span>Подмигнуть</button>
+      <button class="mascot-choice" onclick="mascotReact('sad')"><span class="mc-emoji">🥺</span>Грусть</button>
+      <button class="mascot-choice" onclick="mascotReact('sleep')"><span class="mc-emoji">😴</span>Сон</button>
+    </div>
+    <div class="mascot-section-title">Одежда</div>
+    <div class="mascot-outfits">
+      <button class="mascot-choice active" data-look="night" onclick="selectMascotLook('night')"><span class="mc-emoji">🧥</span>Ночная</button>
+      <button class="mascot-choice" data-look="winter" onclick="selectMascotLook('winter')"><span class="mc-emoji">🧣</span>Зимняя</button>
+      <button class="mascot-choice" data-look="star" onclick="selectMascotLook('star')"><span class="mc-emoji">👑</span>Звёздная</button>
+      <button class="mascot-choice" data-look="plus" onclick="selectMascotLook('plus')"><span class="mc-emoji">🌙</span>Plus</button>
+    </div>
+    <p class="mascot-hint">Нажми на медвежонка — он помашет лапкой. Выбранный образ сохраняется на этом устройстве.</p>
+  </section>
+</div>
+
 <!-- SETTINGS -->
 <div class="modal-overlay" id="settingsModal" onclick="if(event.target===this)closeSettings()">
   <div class="modal set-page">
@@ -2683,6 +2754,7 @@ body::after {
         <span class="set-plus-copy"><strong>Moonlit Plus</strong><small>Больше возможностей для общения</small></span>
         <span class="set-plus-action">Открыть <b>›</b></span>
       </button>
+      <div class="set-group"><button class="set-item" onclick="openMascotWardrobe()"><span class="set-ico" style="background:linear-gradient(135deg,#8274df,#b59cff)">🐻</span><span class="set-txt">Мой маскот</span><span class="set-chev">›</span></button></div>
       <div class="set-group">
         <button class="set-item" onclick="document.getElementById('avatarInput').click()"><span class="set-ico" style="background:#3a8bff"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13" r="3"/><path d="M8 7l2-3h4l2 3"/></svg></span><span class="set-txt">Изменить фотографию</span></button>
       </div>
@@ -6684,6 +6756,46 @@ async function uploadStory(file) {
     toast('История опубликована');
     loadStories();
   } catch (e) { console.error('uploadStory', e); toast('Не удалось опубликовать: ' + (e?.message || 'ошибка')); }
+}
+
+
+/* Moonlit mascot: local wardrobe and reactions; no database writes */
+function openMascotWardrobe(){
+  const ov=document.getElementById('mascotOverlay');if(!ov)return;
+  ov.style.display='flex';
+  let look='night';try{look=localStorage.getItem('moonlit_mascot_look')||'night'}catch(e){}
+  selectMascotLook(look,false);mascotReact('happy');
+}
+function closeMascotWardrobe(){const ov=document.getElementById('mascotOverlay');if(ov)ov.style.display='none'}
+function selectMascotLook(look,save=true){
+  const art=document.getElementById('moonlitMascotArt');if(!art)return;
+  if(look==='plus'&&typeof isPlusNow==='function'&&!isPlusNow()){toast('Образ Moonlit Plus доступен подписчикам Plus');return}
+  const hat=document.getElementById('mascotHat'),hood=art.querySelector('defs linearGradient# mHood');
+  const coat=art.querySelector('path:nth-of-type(5)');
+  const looks={
+    night:{hat:'',color:'#17172c',stroke:'#5b548d',speech:'Ночная прогулка? 🌙'},
+    winter:{hat:'M78 77Q78 35 120 35Q162 35 162 77L149 72Q120 61 91 72Z',color:'#273c59',stroke:'#9bc8ff',speech:'Укутался потеплее! ❄️'},
+    star:{hat:'M83 69L92 43L109 57L120 31L132 57L149 43L157 69Z',color:'#46315e',stroke:'#d7b6ff',speech:'Сегодня сияем! ✨'},
+    plus:{hat:'M78 77Q78 35 120 35Q162 35 162 77L149 72Q120 61 91 72Z',color:'#30224f',stroke:'#d8c6ff',speech:'Особенный образ Plus 💜'}
+  };
+  const v=looks[look]||looks.night;
+  if(hat)hat.setAttribute('d',v.hat);
+  const body=art.querySelector('path[ d^="M73 174"]');if(body){body.setAttribute('fill',v.color);body.setAttribute('stroke',v.stroke)}
+  document.querySelectorAll('[data-look]').forEach(b=>b.classList.toggle('active',b.dataset.look===look));
+  document.getElementById('mascotSpeech').textContent=v.speech;
+  if(save){try{localStorage.setItem('moonlit_mascot_look',look)}catch(e){}}
+}
+function mascotReact(face){
+  const eye=document.getElementById('mascotEyeRight'),mouth=document.getElementById('mascotMouth'),speech=document.getElementById('mascotSpeech'),art=document.getElementById('moonlitMascotArt');
+  const faces={
+    happy:{eye:'M132 118Q143 107 154 118',mouth:'M120 139q-5 8-10 2m10-2q5 8 10 2',text:'Ура, ты здесь! 💜'},
+    wink:{eye:'M132 117Q143 125 154 117',mouth:'M120 139q-5 8-10 2m10-2q5 8 10 2',text:'Пс-с, привет 😉'},
+    sad:{eye:'M132 120Q143 108 154 120',mouth:'M110 145Q120 136 130 145',text:'Обними меня 🥺'},
+    sleep:{eye:'M132 118Q143 118 154 118',mouth:'M115 139q5 5 10 0',text:'Пять минуточек… 😴'}
+  };
+  const f=faces[face]||faces.happy;if(eye)eye.setAttribute('d',f.eye);if(mouth)mouth.setAttribute('d',f.mouth);if(speech)speech.textContent=f.text;
+  if(face==='wave'&&art){art.classList.remove('waving');void art.offsetWidth;art.classList.add('waving');speech.textContent='Привет-привет! 👋';}
+  document.querySelectorAll('.mascot-faces .mascot-choice').forEach(b=>b.classList.remove('active'));
 }
 
 async function openSettings() {
