@@ -2446,6 +2446,24 @@ body::after {
 @keyframes mascotFloat{0%,100%{translate:0 2px}50%{translate:0 -9px}}
 @keyframes mascotTurn{0%,100%{rotate:-2deg}50%{rotate:2deg}}
 .mascot-art-wrap.waving .mascot-art{animation:mascotWave .72s ease-in-out 2}
+/* Lightweight animated mascot layers */
+.mascot-paw{position:absolute;z-index:3;top:66%;width:48px;height:43px;border-radius:48% 48% 44% 44%;background:linear-gradient(145deg,#39324f,#171629 72%);border:2px solid #8274c9;box-shadow:0 5px 12px #0008;opacity:0;pointer-events:none}
+.mascot-paw:before{content:"";position:absolute;left:50%;top:9px;transform:translateX(-50%);width:18px;height:13px;border-radius:50%;background:#a99aff}
+.mascot-paw:after{content:"";position:absolute;left:8px;top:3px;width:7px;height:7px;border-radius:50%;background:#a99aff;box-shadow:12px -3px #a99aff,24px 0 #a99aff}
+.mascot-paw-left{left:18%;transform:rotate(-18deg)}.mascot-paw-right{right:18%;transform:rotate(18deg)}
+.mascot-art-wrap.is-waving .mascot-paw-left{opacity:1;animation:mascotPawWave .34s ease-in-out 4}
+.mascot-art-wrap.is-waving .mascot-paw-right{opacity:0}
+@keyframes mascotPawWave{0%,100%{transform:translateY(0) rotate(-18deg)}50%{transform:translateY(-28px) rotate(25deg)}}
+.mascot-art-wrap.is-happy .mascot-paw{opacity:1;animation:mascotPawBounce .55s ease-in-out 2}
+@keyframes mascotPawBounce{0%,100%{translate:0 0}50%{translate:0 -16px}}
+.mascot-face-effect{position:absolute;z-index:2;left:39%;top:42%;width:22%;height:9%;pointer-events:none;opacity:0}
+.mascot-face-effect:before,.mascot-face-effect:after{content:"";position:absolute;top:5px;width:9px;height:5px;border-top:2px solid #c5b7ff;border-radius:50%}
+.mascot-face-effect:before{left:8%}.mascot-face-effect:after{right:8%}
+.mascot-art-wrap.is-sad .mascot-face-effect,.mascot-art-wrap.is-sleep .mascot-face-effect{opacity:1}
+.mascot-art-wrap.is-sad .mascot-face-effect:before,.mascot-art-wrap.is-sad .mascot-face-effect:after{border-top:0;border-bottom:2px solid #8e82dc}
+.mascot-art-wrap.is-sleep .mascot-face-effect:before,.mascot-art-wrap.is-sleep .mascot-face-effect:after{width:11px;height:3px;border-top:2px solid #9c91ed}
+.mascot-art-wrap.is-sleep .mascot-reaction{font-size:30px}
+
 @keyframes mascotWave{0%,100%{transform:rotateY(0) rotateZ(0) translateY(0)}25%{transform:rotateY(-8deg) rotateZ(-8deg) translateY(-4px)}65%{transform:rotateY(8deg) rotateZ(7deg) translateY(-4px)}}
 /* Реакции персонажа: отдельные короткие циклы поверх спокойного idle */
 .mascot-art-wrap.is-happy .mascot-art{animation:mascotHappy .62s cubic-bezier(.2,.8,.2,1) 2}
@@ -2713,6 +2731,9 @@ body::after {
     <div class="mascot-stage">
       <div class="mascot-art-wrap" id="mascotArtWrap" onclick="mascotReact('wave')">
         <img id="moonlitMascotArt" class="mascot-art" src="assets/moonlit-mascot.webp" alt="Маскот Moonlit — медвежонок в ночном худи" draggable="false">
+        <span class="mascot-paw mascot-paw-left" aria-hidden="true"><i></i></span>
+        <span class="mascot-paw mascot-paw-right" aria-hidden="true"><i></i></span>
+        <span class="mascot-face-effect" aria-hidden="true"><i></i><b></b></span>
         <span class="mascot-wear-badge" id="mascotWearBadge" aria-hidden="true"></span>
         <span class="mascot-reaction" id="mascotReaction" aria-hidden="true">✦</span>
       </div>
@@ -6796,9 +6817,9 @@ function mascotReact(face){
   const f=faces[face]||faces.happy;
   if(speech)speech.textContent=f.text;
   if(wrap){
-    const states=['is-happy','is-wink','is-sad','is-sleep','waving'];
+    const states=['is-happy','is-wink','is-sad','is-sleep','is-waving','waving'];
     wrap.classList.remove(...states);void wrap.offsetWidth;
-    const state=face==='wave'?'waving':({happy:'is-happy',wink:'is-wink',sad:'is-sad',sleep:'is-sleep'}[face]||'is-happy');
+    const state=face==='wave'?'is-waving':({happy:'is-happy',wink:'is-wink',sad:'is-sad',sleep:'is-sleep'}[face]||'is-happy');
     wrap.classList.add(state);
     clearTimeout(wrap._mascotStateTimer);
     wrap._mascotStateTimer=setTimeout(()=>wrap.classList.remove(state),face==='sleep'?1900:face==='wave'?1500:1100);
