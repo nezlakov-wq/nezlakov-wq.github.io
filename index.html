@@ -6770,8 +6770,7 @@ function closeMascotWardrobe(){const ov=document.getElementById('mascotOverlay')
 function selectMascotLook(look,save=true){
   const art=document.getElementById('moonlitMascotArt');if(!art)return;
   if(look==='plus'&&typeof isPlusNow==='function'&&!isPlusNow()){toast('Образ Moonlit Plus доступен подписчикам Plus');return}
-  const hat=document.getElementById('mascotHat'),hood=art.querySelector('defs linearGradient# mHood');
-  const coat=art.querySelector('path:nth-of-type(5)');
+  const hat=document.getElementById('mascotHat');
   const looks={
     night:{hat:'',color:'#17172c',stroke:'#5b548d',speech:'Ночная прогулка? 🌙'},
     winter:{hat:'M78 77Q78 35 120 35Q162 35 162 77L149 72Q120 61 91 72Z',color:'#273c59',stroke:'#9bc8ff',speech:'Укутался потеплее! ❄️'},
