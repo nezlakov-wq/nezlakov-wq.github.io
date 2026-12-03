@@ -2487,10 +2487,14 @@ body::after {
 .mascot-section-title{font-size:13px;font-weight:700;color:#c9c3e9;margin:18px 2px 9px}
 .mascot-faces,.mascot-outfits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .mascot-choice{min-width:0;padding:10px 4px;border:1px solid #ffffff12;border-radius:15px;background:#ffffff08;color:#dedaf5;font:inherit;font-size:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}
-.mascot-choice .mc-emoji{font-size:23px;line-height:1.2}.mascot-choice.active{border-color:#a99affaa;background:#8b78ff20;box-shadow:0 0 0 1px #a99aff22 inset}.mascot-choice.locked{opacity:.62}
+.mascot-choice .mc-emoji{font-size:23px;line-height:1.2}
+.mascot-faces .mascot-choice{min-height:72px}
+.mascot-choice:focus-visible{outline:2px solid #b6a8ff;outline-offset:3px}
+@media(max-width:390px){.mascot-faces,.mascot-outfits{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.mascot-choice.active{border-color:#a99affaa;background:#8b78ff20;box-shadow:0 0 0 1px #a99aff22 inset}.mascot-choice.locked{opacity:.62}
 .mascot-hint{margin-top:12px;font-size:11px;line-height:1.5;color:#8885a9;text-align:center}
 @media(min-width:641px){.mascot-overlay{align-items:center}.mascot-sheet{max-height:88vh}}
-@media(prefers-reduced-motion:reduce){.mascot-art,.mascot-stage:before,.mascot-stage:after,.mascot-art-wrap:after{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.mascot-art,.mascot-stage:before,.mascot-stage:after,.mascot-art-wrap:after,.mascot-paw{animation:none!important}.mascot-paw{display:none!important}.mascot-reaction.pop{animation:none!important}}
 
 </style>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
@@ -2741,10 +2745,11 @@ body::after {
     </div>
     <div class="mascot-section-title">Эмоции</div>
     <div class="mascot-faces">
-      <button class="mascot-choice active" onclick="mascotReact('happy')"><span class="mc-emoji">😊</span>Радость</button>
-      <button class="mascot-choice" onclick="mascotReact('wink')"><span class="mc-emoji">😉</span>Подмигнуть</button>
-      <button class="mascot-choice" onclick="mascotReact('sad')"><span class="mc-emoji">🥺</span>Грусть</button>
-      <button class="mascot-choice" onclick="mascotReact('sleep')"><span class="mc-emoji">😴</span>Сон</button>
+      <button class="mascot-choice active" data-face="happy" aria-pressed="true" onclick="mascotReact('happy')"><span class="mc-emoji">😊</span>Радость</button>
+      <button class="mascot-choice" data-face="wink" aria-pressed="false" onclick="mascotReact('wink')"><span class="mc-emoji">😉</span>Подмигнуть</button>
+      <button class="mascot-choice" data-face="sad" aria-pressed="false" onclick="mascotReact('sad')"><span class="mc-emoji">🥺</span>Грусть</button>
+      <button class="mascot-choice" data-face="sleep" aria-pressed="false" onclick="mascotReact('sleep')"><span class="mc-emoji">😴</span>Сон</button>
+      <button class="mascot-choice" data-face="wave" aria-pressed="false" onclick="mascotReact('wave')"><span class="mc-emoji">👋</span>Привет</button>
     </div>
     <div class="mascot-section-title">Одежда</div>
     <div class="mascot-outfits">
@@ -6825,7 +6830,7 @@ function mascotReact(face){
     wrap._mascotStateTimer=setTimeout(()=>wrap.classList.remove(state),face==='sleep'?1900:face==='wave'?1500:1100);
   }
   if(reaction){reaction.textContent=f.symbol;reaction.classList.remove('pop');void reaction.offsetWidth;reaction.classList.add('pop')}
-  document.querySelectorAll('.mascot-faces .mascot-choice').forEach((b,i)=>b.classList.toggle('active',['happy','wink','sad','sleep'][i]===face));
+  document.querySelectorAll('.mascot-faces [data-face]').forEach(b=>{const active=b.dataset.face===face;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))});
 }
 
 async function openSettings() {
