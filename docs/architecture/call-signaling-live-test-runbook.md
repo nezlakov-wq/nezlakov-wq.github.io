@@ -107,7 +107,6 @@ Record whether the cross-topic probe was received and the exact sender-side REST
 
 - **Same-topic accepted, cross-topic rejected:** consistent with the ACL/policy issue found in the read-only inspection. It does not prove that every group/direct call path works; it indicates the current cross-topic signaling path is blocked under this runtime.
 - **Cross-topic accepted and B receives the probe:** cross-topic writes are currently possible. Because the payload's `from` is forged as B, this demonstrates an identity-spoofing primitive at the signaling transport layer, but does not by itself prove a call can be completed.
-- **Subscription fails before send:** record the status/error; the test is inconclusive about INSERT authorization.
 - **REST send reports success but B receives nothing:** inspect Realtime logs and repeat once with fresh channels. Do not infer delivery from the send result alone.
 
 ## Cleanup
