@@ -2485,7 +2485,7 @@ body::after {
     </div>
     <div class="auth-error" id="authError"></div>
     <div class="auth-or"><span>или</span></div>
-    <button type="button" class="auth-btn auth-alt" onclick="oauthLogin('google')"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.1 5.5c4.2-3.9 6.6-9.6 6.6-16.9z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-2.9-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.1-5.5c-2 1.4-4.6 2.2-8.8 2.2-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.2C6.5 42.6 14.6 48 24 48z"/></svg>Войти через Google</button>
+    <button type="button" id="googleLoginBtn" class="auth-btn auth-alt" onclick="oauthLogin('google')"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.1 5.5c4.2-3.9 6.6-9.6 6.6-16.9z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-2.9-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.1-5.5c-2 1.4-4.6 2.2-8.8 2.2-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.2C6.5 42.6 14.6 48 24 48z"/></svg>Войти через Google</button>
     </div>
     <div class="auth-support"><a href="support.html" target="_blank">Техническая поддержка</a></div>
   </div>
@@ -3514,12 +3514,79 @@ async function resendRegCode() {
   authErr(error ? 'Не удалось отправить: ' + error.message : 'Письмо отправлено ещё раз');
 }
 // Вход через Google/Apple: после возврата со страницы провайдера init() создаст профиль и попросит пароль шифрования
+let oauthInProgress = false;
 async function oauthLogin(provider) {
-  const { error } = await sb.auth.signInWithOAuth({
-    provider,
-    options: { redirectTo: location.origin + location.pathname }
+  if (oauthInProgress) return;
+  oauthInProgress = true;
+  const btn = document.getElementById('googleLoginBtn');
+  const oldLabel = btn?.textContent || 'Войти через Google';
+  if (btn) { btn.disabled = true; btn.textContent = 'Переходим к Google…'; }
+  authErr('');
+  try {
+    const { data, error } = await sb.auth.signInWithOAuth({
+      provider,
+      options: {
+        redirectTo: new URL('/', location.origin).toString(),
+        skipBrowserRedirect: true
+      }
+    });
+    if (error) throw error;
+    if (!data?.url) throw new Error('Не удалось получить ссылку авторизации');
+    // Явная навигация в этой же вкладке надёжнее для мобильных браузеров.
+    location.assign(data.url);
+  } catch (e) {
+    oauthInProgress = false;
+    if (btn) { btn.disabled = false; btn.textContent = oldLabel; }
+    authErr('Не удалось войти через Google: ' + (e?.message || 'попробуйте ещё раз'));
+  }
+}
+// Мобильная форма вместо window.prompt: браузеры могут блокировать prompt после OAuth-редиректа.
+function requestProfileDetails(user) {
+  return new Promise(resolve => {
+    const meta = user.user_metadata || {};
+    const displaySeed = String(meta.full_name || meta.name || meta.display_name || '').trim();
+    const usernameSeed = String(meta.username || user.email?.split('@')[0] || '')
+      .toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 24);
+    const ov = document.createElement('div');
+    ov.className = 'modal-overlay';
+    ov.style.display = 'flex';
+    ov.style.zIndex = '310';
+    ov.innerHTML = `<div class="modal" style="position:relative;width:min(420px,calc(100vw - 32px));box-sizing:border-box">
+      <div class="modal-title">Завершить регистрацию</div>
+      <p style="font-size:13px;line-height:1.5;opacity:.8">Укажи имя и уникальный username, чтобы создать профиль Moonlit.</p>
+      <label for="oauthDisplayName" style="display:block;margin:10px 0 5px">Как тебя показывать?</label>
+      <input id="oauthDisplayName" type="text" maxlength="48" autocomplete="name" value="${escAttr(displaySeed)}" placeholder="Твоё имя" style="width:100%;box-sizing:border-box;padding:12px;border-radius:10px">
+      <label for="oauthUsername" style="display:block;margin:12px 0 5px">Username</label>
+      <input id="oauthUsername" type="text" maxlength="32" autocapitalize="none" autocomplete="username" value="${escAttr(usernameSeed)}" placeholder="username" style="width:100%;box-sizing:border-box;padding:12px;border-radius:10px">
+      <div id="oauthProfileError" role="alert" style="color:#e85d75;font-size:13px;min-height:20px;margin-top:8px"></div>
+      <button type="button" id="oauthProfileSave" class="auth-btn" style="margin-top:8px;width:100%">Продолжить</button>
+      <button type="button" id="oauthProfileCancel" class="auth-btn" style="margin-top:8px;width:100%;background:transparent;color:inherit;border:1px solid rgba(127,127,127,.4)">Отмена</button>
+    </div>`;
+    document.body.appendChild(ov);
+    const nameInput = ov.querySelector('#oauthDisplayName');
+    const usernameInput = ov.querySelector('#oauthUsername');
+    const errorBox = ov.querySelector('#oauthProfileError');
+    const saveBtn = ov.querySelector('#oauthProfileSave');
+    const finish = value => { ov.remove(); resolve(value); };
+    ov.querySelector('#oauthProfileCancel').onclick = () => finish(null);
+    usernameInput.addEventListener('input', () => {
+      usernameInput.value = usernameInput.value.toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 32);
+    });
+    saveBtn.onclick = () => {
+      const display_name = nameInput.value.trim();
+      const username = usernameInput.value.trim().toLowerCase();
+      if (!display_name) { errorBox.textContent = 'Введи имя.'; nameInput.focus(); return; }
+      if (!/^[a-z0-9_]{3,32}$/.test(username)) {
+        errorBox.textContent = 'Username: от 3 до 32 символов — латиница, цифры и _.';
+        usernameInput.focus();
+        return;
+      }
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Сохраняем…';
+      finish({ id: user.id, username, display_name });
+    };
+    setTimeout(() => nameInput.value ? usernameInput.focus() : nameInput.focus(), 80);
   });
-  if (error) authErr(error.message);
 }
 // Создаёт профиль при первом входе, если его ещё нет
 async function ensureProfile(user) {
@@ -3537,14 +3604,11 @@ async function ensureProfile(user) {
     }
   }
   if (!pending || pending.id !== user.id) {
-    const username = (prompt('Придумай @username (латиница, цифры, _, от 3 до 32 символов)') || '').trim().toLowerCase();
-    const name = (prompt('Как тебя показывать?') || '').trim();
-    if (!/^[a-z0-9_]{3,32}$/.test(username) || !name) {
-      toast('Нужны username и имя');
+    pending = await requestProfileDetails(user);
+    if (!pending) {
       await sb.auth.signOut();
       return false;
     }
-    pending = { id: user.id, username, display_name: name };
   }
   const { error } = await sb.from('profiles').insert({
     id: pending.id, username: pending.username, display_name: pending.display_name,
