@@ -37,40 +37,33 @@ window.__moonlitProbeChannel = sb
 
 Wait until the listener reports `SUBSCRIBED`.
 
-## 2. Test same-topic send as account A
+## 2. Test same-topic publish as account A (INSERT control)
 
-In A's console, run this control test against A's own topic:
+Supabase Realtime allows a Broadcast message to be sent over REST without first joining the topic. Use this documented no-subscribe path so this control tests the INSERT authorization separately from channel-join authorization.
+
+In A's console:
 
 ```js
 (async () => {
   const ch = sb.channel('call-' + me.id, {
-    config: { private: true, broadcast: { ack: true } }
+    config: { private: true }
   });
   try {
-    await new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error('subscribe timeout')), 10000);
-      ch.subscribe(status => {
-        if (status === 'SUBSCRIBED') { clearTimeout(timer); resolve(); }
-        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-          clearTimeout(timer); reject(new Error('subscribe: ' + status));
-        }
-      });
-    });
     const result = await ch.send({
       type: 'broadcast',
       event: 'call',
       payload: { type: 'probe', test: 'same-topic', from: me.id }
     });
-    console.info('[Moonlit same-topic send result]', result);
+    console.info('[Moonlit same-topic REST send result]', result);
   } finally {
     await sb.removeChannel(ch);
   }
 })();
 ```
 
-Expected control: same-topic send should be accepted under the own-topic branch. Record the exact send result.
+Record the exact result. This is the own-topic INSERT control.
 
-## 3. Test cross-topic send from A to B
+## 3. Test cross-topic publish from A to B (INSERT only)
 
 In A's console, obtain B's UUID from B's own console through a trusted out-of-band exchange between the two test sessions. Replace `B_UUID` below.
 
@@ -78,18 +71,9 @@ In A's console, obtain B's UUID from B's own console through a trusted out-of-ba
 (async () => {
   const target = 'B_UUID';
   const ch = sb.channel('call-' + target, {
-    config: { private: true, broadcast: { ack: true } }
+    config: { private: true }
   });
   try {
-    await new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error('subscribe timeout')), 10000);
-      ch.subscribe(status => {
-        if (status === 'SUBSCRIBED') { clearTimeout(timer); resolve(); }
-        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-          clearTimeout(timer); reject(new Error('subscribe: ' + status));
-        }
-      });
-    });
     const result = await ch.send({
       type: 'broadcast',
       event: 'call',
@@ -100,14 +84,14 @@ In A's console, obtain B's UUID from B's own console through a trusted out-of-ba
         fromName: 'forged-as-recipient'
       }
     });
-    console.info('[Moonlit cross-topic send result]', result);
+    console.info('[Moonlit cross-topic REST send result]', result);
   } finally {
     await sb.removeChannel(ch);
   }
 })();
 ```
 
-The payload deliberately claims to be from B, but uses the harmless `probe` type. It must not be changed to `invite`, `ginvite`, or any SDP-bearing event.
+This uses the documented Realtime REST-send path and deliberately does **not** subscribe A to B's channel. It isolates the sender's Broadcast INSERT authorization from the separate channel-join authorization. The payload claims to be from B but uses the harmless `probe` type; it must not be changed to `invite`, `ginvite`, or any SDP-bearing event.
 
 ## 4. Verify on B
 
@@ -117,14 +101,14 @@ In B's console:
 console.table(window.__moonlitCallProbe);
 ```
 
-Record whether the cross-topic probe was received and the exact sender-side `send()` result. Do not treat a resolved promise without Broadcast acknowledgements as proof of server acceptance; this test explicitly enables `broadcast.ack: true`.
+Record whether the cross-topic probe was received and the exact sender-side REST `send()` result. The send is intentionally performed without joining the topic, so it tests publish authorization independently of subscribe authorization.
 
 ## Interpretation
 
 - **Same-topic accepted, cross-topic rejected:** consistent with the ACL/policy issue found in the read-only inspection. It does not prove that every group/direct call path works; it indicates the current cross-topic signaling path is blocked under this runtime.
 - **Cross-topic accepted and B receives the probe:** cross-topic writes are currently possible. Because the payload's `from` is forged as B, this demonstrates an identity-spoofing primitive at the signaling transport layer, but does not by itself prove a call can be completed.
 - **Subscription fails before send:** record the status/error; the test is inconclusive about INSERT authorization.
-- **Send reports success but B receives nothing:** inspect Realtime logs and repeat once with fresh channels. Do not infer either acceptance or rejection from the client promise alone.
+- **REST send reports success but B receives nothing:** inspect Realtime logs and repeat once with fresh channels. Do not infer delivery from the send result alone.
 
 ## Cleanup
 
