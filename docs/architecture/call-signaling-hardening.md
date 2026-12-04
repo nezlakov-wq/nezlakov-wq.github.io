@@ -81,3 +81,8 @@ Run against a disposable Supabase project or isolated test environment before pr
 - No broad revoke of Realtime permissions.
 - No production database, Edge Function, Auth, or client changes as part of this document.
 - No claim that WebRTC signaling itself makes the media identity-bound E2EE; that remains a separate design requirement.
+
+
+## ACL caveat — do not label spoofing as confirmed yet
+
+Live ACL verification on 2026-12-04 found that `public.privacy_blocks(uuid,text)` is executable only by `service_role`, not by `authenticated` or `anon`. The current `calls_send_allowed` policy invokes this function on cross-topic INSERTs. Under normal RLS execution this should cause cross-topic writes to fail with a permission error, rather than authorize them. The own-topic OR branch may still work. An integration test with two real authenticated users is required to determine the exact Realtime behavior. Do not remove the policy or grant EXECUTE broadly before that test. The `hide_calls` branch is still missing, and `profiles.hide_calls` does exist.
