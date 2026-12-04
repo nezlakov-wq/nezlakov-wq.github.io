@@ -33,6 +33,8 @@ Read-only live schema inspection confirmed:
 - Do not grant authenticated EXECUTE on the generic helper. It accepts arbitrary target/field and could expose other users' privacy flags.
 - Do not classify cross-topic spoofing as confirmed live exploit until the two-account probe is run. The policy/helper combination suggests cross-topic writes may be rejected.
 
+Supabase Realtime's documented channel-join authorization allows a client to join when it has at least one read **or** write permission for the topic. Therefore the current `sendCall()` subscribe step does not isolate SELECT from INSERT: an allowed INSERT policy can be sufficient to join even when `calls_receive_own` denies SELECT. The updated live runbook uses the documented no-subscribe REST Broadcast send path to test INSERT authorization independently, while account B separately subscribes to its own topic to verify delivery.
+
 ## Required architecture
 
 ### Private server-owned tables
