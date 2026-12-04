@@ -116,3 +116,8 @@ Read-only live schema inspection confirms:
 - `conversation_members.conversation_id` references `conversations.id`; `user_id` references `profiles.id`.
 
 The relay can therefore derive the participant list with a membership query on `conversation_members` after verifying `conversations.is_group = true` and `is_channel = false`. Do not trust the client-supplied `members` array. The exact block/relationship source remains to be inspected before implementation.
+
+
+## Privacy check currently used by the Web client
+
+The current helper `peerBlocks(uid, field)` is a misleadingly named privacy lookup: it reads only `profiles.<field>` and returns its boolean value. The direct-call entry point uses it for `hide_calls`. It does not check a user-to-user block list. A read-only schema search found `contacts` and `privacy_rules` (the latter currently contains per-viewer `hide_avatar` and `hide_gifts` fields), but no end-user block table or block flag. The relay should enforce `profiles.hide_calls`; it must not pretend that `contacts` is a block list.
