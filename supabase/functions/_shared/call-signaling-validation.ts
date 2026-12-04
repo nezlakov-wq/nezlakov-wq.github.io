@@ -19,10 +19,10 @@ export type SessionDescription = { type: "offer" | "answer"; sdp: string };
 
 type BaseRequest = { action: CallSignalAction };
 export type CallSignalRequest =
-  | (BaseRequest & { action: "invite"; to: string; video: boolean; sdp: SessionDescription })
+  | (BaseRequest & { action: "invite"; call_id: string; to: string; video: boolean; sdp: SessionDescription })
   | (BaseRequest & { action: "ringing" | "decline" | "end" | "gdecline" | "gjoined" | "gleft"; call_id: string })
   | (BaseRequest & { action: "answer"; call_id: string; sdp: SessionDescription })
-  | (BaseRequest & { action: "ginvite"; conversation_id: string; video: boolean })
+  | (BaseRequest & { action: "ginvite"; call_id: string; conversation_id: string; video: boolean })
   | (BaseRequest & { action: "gpresent"; call_id: string; to: string })
   | (BaseRequest & { action: "goffer"; call_id: string; to: string; sdp: SessionDescription })
   | (BaseRequest & { action: "ganswer"; call_id: string; to: string; sdp: SessionDescription });
@@ -71,8 +71,8 @@ export function parseCallSignalRequest(rawBody: string): ValidationResult {
   const action = parsed.action;
   switch (action) {
     case "invite":
-      if (!hasExactKeys(parsed, ["action", "to", "video", "sdp"])) return fail("invalid_shape");
-      if (!isUuid(parsed.to) || typeof parsed.video !== "boolean") return fail("invalid_field");
+      if (!hasExactKeys(parsed, ["action", "call_id", "to", "video", "sdp"])) return fail("invalid_shape");
+      if (!isUuid(parsed.call_id) || !isUuid(parsed.to) || typeof parsed.video !== "boolean") return fail("invalid_field");
       if (!isSdp(parsed.sdp, "offer")) return fail("invalid_sdp");
       return { ok: true, value: parsed as CallSignalRequest };
 
@@ -93,8 +93,8 @@ export function parseCallSignalRequest(rawBody: string): ValidationResult {
       return { ok: true, value: parsed as CallSignalRequest };
 
     case "ginvite":
-      if (!hasExactKeys(parsed, ["action", "conversation_id", "video"])) return fail("invalid_shape");
-      if (!isUuid(parsed.conversation_id) || typeof parsed.video !== "boolean") return fail("invalid_field");
+      if (!hasExactKeys(parsed, ["action", "call_id", "conversation_id", "video"])) return fail("invalid_shape");
+      if (!isUuid(parsed.call_id) || !isUuid(parsed.conversation_id) || typeof parsed.video !== "boolean") return fail("invalid_field");
       return { ok: true, value: parsed as CallSignalRequest };
 
     case "gpresent":
