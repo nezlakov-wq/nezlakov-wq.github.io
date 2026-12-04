@@ -3122,8 +3122,18 @@ let searchTimer = null;
 async function init() {
   // Проверяем до getSession: Supabase убирает параметры из адреса при разборе ссылки
   const isRecovery = location.hash.includes('type=recovery');
+  const callbackParams = new URLSearchParams(location.search);
+  const hashParams = new URLSearchParams(location.hash.replace(/^#/, ''));
+  const callbackError = callbackParams.get('error_description') || hashParams.get('error_description') ||
+    callbackParams.get('error') || hashParams.get('error');
   const { data: { session } } = await sb.auth.getSession();
   document.getElementById('loading').style.display = 'none';
+  if (!session && callbackError) {
+    document.getElementById('authScreen').style.display = 'flex';
+    authErr('Вход через Google не завершён: ' + String(callbackError).slice(0, 240));
+    history.replaceState(null, document.title, location.pathname);
+    return;
+  }
   if (session && isRecovery) {
     await newPasswordFlow();
     return;
