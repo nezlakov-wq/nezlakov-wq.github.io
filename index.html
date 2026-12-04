@@ -3541,11 +3541,11 @@ async function oauthLogin(provider) {
   }
 }
 // Мобильная форма вместо window.prompt: браузеры могут блокировать prompt после OAuth-редиректа.
-function requestProfileDetails(user) {
+function requestProfileDetails(user, previous = null) {
   return new Promise(resolve => {
     const meta = user.user_metadata || {};
-    const displaySeed = String(meta.full_name || meta.name || meta.display_name || '').trim();
-    const usernameSeed = String(meta.username || user.email?.split('@')[0] || '')
+    const displaySeed = String(previous?.display_name || meta.full_name || meta.name || meta.display_name || '').trim();
+    const usernameSeed = String(previous?.username || meta.username || user.email?.split('@')[0] || '')
       .toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 24);
     const ov = document.createElement('div');
     ov.className = 'modal-overlay';
@@ -3610,10 +3610,22 @@ async function ensureProfile(user) {
       return false;
     }
   }
-  const { error } = await sb.from('profiles').insert({
+  let { error } = await sb.from('profiles').insert({
     id: pending.id, username: pending.username, display_name: pending.display_name,
     avatar_color: colorFor(pending.id)
   });
+  // Username может совпасть с уже существующим: даём выбрать другой прямо в этой форме.
+  while (error && error.code === '23505' && /username/i.test(error.message || '')) {
+    pending = await requestProfileDetails(user, pending);
+    if (!pending) {
+      await sb.auth.signOut();
+      return false;
+    }
+    ({ error } = await sb.from('profiles').insert({
+      id: pending.id, username: pending.username, display_name: pending.display_name,
+      avatar_color: colorFor(pending.id)
+    }));
+  }
   if (error) {
     toast('Не удалось создать профиль: ' + error.message);
     await sb.auth.signOut();
