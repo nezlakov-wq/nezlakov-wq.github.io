@@ -104,3 +104,15 @@ These are source-level trust-boundary findings, not claims that an unauthenticat
 ## Current decision
 
 Do not implement the relay's database schema or deploy an Edge Function yet. The safe two-account Realtime probe in `call-signaling-live-test-runbook.md` is still not executed. The protocol is now sufficiently inventoried to implement the relay after the runtime test and a final read-only inspection of conversation membership keys and the Realtime broadcast publishing mechanism.
+
+
+## Authoritative group membership schema checked
+
+Read-only live schema inspection confirms:
+
+- `public.conversations.id` is the conversation UUID primary key.
+- `public.conversations.is_group` and `is_channel` identify the conversation type.
+- `public.conversation_members` has `conversation_id uuid` and `user_id uuid`, with composite primary key `(conversation_id, user_id)`.
+- `conversation_members.conversation_id` references `conversations.id`; `user_id` references `profiles.id`.
+
+The relay can therefore derive the participant list with a membership query on `conversation_members` after verifying `conversations.is_group = true` and `is_channel = false`. Do not trust the client-supplied `members` array. The exact block/relationship source remains to be inspected before implementation.
