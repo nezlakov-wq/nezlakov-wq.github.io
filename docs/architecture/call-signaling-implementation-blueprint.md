@@ -125,3 +125,8 @@ Use the project's pinned Supabase JS version if one exists. If no version is pin
 ## Explicit non-goals
 
 No production change, deploy, TURN change, media encryption change, or client cutover is included in this blueprint. The current Realtime policies remain active until the complete relay is deployed and verified.
+
+
+## ACL verification correction (2026-12-04)
+
+Do not treat arbitrary cross-topic spoofing as a confirmed live exploit yet. The live ACL for `public.privacy_blocks(uuid,text)` grants EXECUTE to `service_role` only; authenticated cannot execute it. The current INSERT policy calls this function for cross-topic writes, so such writes should be rejected under ordinary RLS evaluation. Confirm with a two-user integration test. The `profiles.hide_calls` column exists as nullable boolean, but the helper has no matching branch. Avoid granting EXECUTE on the generic helper to authenticated: it accepts arbitrary target/field and could expose other users' privacy flags. Prefer a narrowly scoped server-side relay and a dedicated authorization path.
