@@ -193,3 +193,12 @@ WebRTC использует стандартный защищённый тран
 - Не проверены все Realtime policy dependencies и фактические runtime claims в проде.
 - Не выполнен полный review всех вызовов `sync_group_keys` / `sync_message_wraps` на разных версиях клиентов.
 - Не изменялись таблицы, policies, RPC, Auth, TURN, Edge Functions, Web-код, ветка `main` или production deploy.
+
+
+## 10. Дополнительная проверка call privacy (2026-12-04)
+
+Повторная проверка определения `public.privacy_blocks(uuid,text)` выявила дополнительную проблему: функция обрабатывает `hide_messages`, `hide_groups`, `hide_voice` и `hide_forward`, но не содержит ветки для `hide_calls`. При передаче `hide_calls` функция возвращает `false`. Следовательно, проверка `NOT privacy_blocks(recipient, 'hide_calls')` в политике `calls_send_allowed` не блокирует звонки даже для пользователя, включившего соответствующую настройку.
+
+Также сверено с актуальной документацией Supabase: Realtime RLS authorization вычисляется при подключении к каналу и кешируется на время соединения, а не вызывается для каждого Broadcast payload. Поэтому проверка `payload.from = auth.uid()` внутри такой policy не является надёжным исправлением подмены отправителя.
+
+Подготовлена отдельная спецификация серверного relay и тестов: [call-signaling-hardening.md](./call-signaling-hardening.md). Production не изменялся.
