@@ -202,3 +202,10 @@ WebRTC использует стандартный защищённый тран
 Также сверено с актуальной документацией Supabase: Realtime RLS authorization вычисляется при подключении к каналу и кешируется на время соединения, а не вызывается для каждого Broadcast payload. Поэтому проверка `payload.from = auth.uid()` внутри такой policy не является надёжным исправлением подмены отправителя.
 
 Подготовлена отдельная спецификация серверного relay и тестов: [call-signaling-hardening.md](./call-signaling-hardening.md). Production не изменялся.
+
+
+## Correction after ACL verification (2026-12-04)
+
+The earlier conclusion that `calls_send_allowed` currently permits arbitrary cross-user Broadcast writes was too strong and is corrected here. Live database ACL inspection shows `public.privacy_blocks(uuid,text)` is executable by `service_role` only; `authenticated` and `anon` do not have EXECUTE. Since the policy invokes this function for cross-topic writes, authenticated cross-topic INSERTs are expected to fail with a function permission error (unless Realtime evaluates this policy under a different effective role; that must be confirmed by an integration test). The same-topic OR branch may short-circuit and permit writing to one's own topic. Therefore arbitrary spoofed invitations are **not confirmed as currently exploitable**. The confirmed issues are: the helper omits `hide_calls`, the policy depends on a function unavailable to authenticated, and the client trusts payload identity if an event is delivered. The relay remains the correct target architecture, but severity/exploitability must be validated before classifying this as a live spoofing vulnerability.
+
+Live column check confirms `profiles.hide_calls` exists and is nullable boolean. Live ACL check: authenticated_can_execute=false, anon_can_execute=false, service_role_can_execute=true.
