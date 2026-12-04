@@ -21,17 +21,17 @@ function expectFail(value: unknown, reason?: string) {
 
 Deno.test("accepts every supported direct and group event shape", () => {
   const valid = [
-    { action: "invite", to: B, video: false, sdp: SDP_OFFER },
+    { action: "invite", to: B, video: false, call_id: CALL, sdp: SDP_OFFER },
     { action: "ringing", call_id: CALL },
-    { action: "answer", call_id: CALL, sdp: SDP_ANSWER },
+    { action: "answer", call_id: CALL, call_id: CALL, sdp: SDP_ANSWER },
     { action: "decline", call_id: CALL },
     { action: "end", call_id: CALL },
-    { action: "ginvite", conversation_id: A, video: true },
+    { action: "ginvite", call_id: CALL, conversation_id: A, video: true },
     { action: "gdecline", call_id: CALL },
     { action: "gjoined", call_id: CALL },
     { action: "gpresent", call_id: CALL, to: B },
-    { action: "goffer", call_id: CALL, to: B, sdp: SDP_OFFER },
-    { action: "ganswer", call_id: CALL, to: B, sdp: SDP_ANSWER },
+    { action: "goffer", call_id: CALL, to: B, call_id: CALL, sdp: SDP_OFFER },
+    { action: "ganswer", call_id: CALL, to: B, call_id: CALL, sdp: SDP_ANSWER },
     { action: "gleft", call_id: CALL },
   ];
   for (const request of valid) expectOk(request);
@@ -51,16 +51,16 @@ Deno.test("rejects unknown actions and unknown top-level fields", () => {
 });
 
 Deno.test("rejects malformed identifiers and non-boolean video flags", () => {
-  expectFail({ action: "invite", to: "not-a-uuid", video: false, sdp: SDP_OFFER }, "invalid_field");
-  expectFail({ action: "ginvite", conversation_id: A, video: "false" }, "invalid_field");
-  expectFail({ action: "answer", call_id: "bad", sdp: SDP_ANSWER }, "invalid_field");
+  expectFail({ action: "invite", to: "not-a-uuid", video: false, call_id: CALL, sdp: SDP_OFFER }, "invalid_field");
+  expectFail({ action: "ginvite", call_id: CALL, conversation_id: A, video: "false" }, "invalid_field");
+  expectFail({ action: "answer", call_id: "bad", call_id: CALL, sdp: SDP_ANSWER }, "invalid_field");
 });
 
 Deno.test("binds SDP type to the action", () => {
-  expectFail({ action: "invite", to: B, video: false, sdp: SDP_ANSWER }, "invalid_sdp");
-  expectFail({ action: "answer", call_id: CALL, sdp: SDP_OFFER }, "invalid_sdp");
-  expectFail({ action: "goffer", call_id: CALL, to: B, sdp: SDP_ANSWER }, "invalid_sdp");
-  expectFail({ action: "ganswer", call_id: CALL, to: B, sdp: SDP_OFFER }, "invalid_sdp");
+  expectFail({ action: "invite", to: B, video: false, call_id: CALL, sdp: SDP_ANSWER }, "invalid_sdp");
+  expectFail({ action: "answer", call_id: CALL, call_id: CALL, sdp: SDP_OFFER }, "invalid_sdp");
+  expectFail({ action: "goffer", call_id: CALL, to: B, call_id: CALL, sdp: SDP_ANSWER }, "invalid_sdp");
+  expectFail({ action: "ganswer", call_id: CALL, to: B, call_id: CALL, sdp: SDP_OFFER }, "invalid_sdp");
 });
 
 Deno.test("rejects empty and oversized SDP", () => {
@@ -74,6 +74,6 @@ Deno.test("rejects oversized UTF-8 request bodies", () => {
 });
 
 Deno.test("does not accept client-authored identity or recipient lists", () => {
-  expectFail({ action: "ginvite", conversation_id: A, video: false, members: [A, B] }, "invalid_shape");
+  expectFail({ action: "ginvite", call_id: CALL, conversation_id: A, video: false, members: [A, B] }, "invalid_shape");
   expectFail({ action: "invite", to: B, video: false, sdp: SDP_OFFER, fromName: "admin" }, "invalid_shape");
 });
