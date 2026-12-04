@@ -1,132 +1,176 @@
 # Call signaling relay — implementation blueprint
 
-**Status:** implementation design, not deployed  
+**Status:** design only; no migration or Edge Function deployed.
 **Scope:** direct and group WebRTC signaling; preserve current WebRTC/ICE behavior.
 
-## Why the first relay must cover every event
+## Source and live schema facts checked (2026-12-04)
 
-The current client sends the following signaling events through `sendCall(uid, payload)`:
+### Current Web transport
 
-- Direct: `invite` (includes SDP offer), `ringing`, `answer` (includes SDP answer), `decline`, `end`.
-- Group: event names beginning with `g`, dispatched to `onGroupMsg`; group offers/answers and membership events also travel through the same transport.
+- `sendCall(uid, payload)` opens private topic `call-<uid>`, subscribes, sends Broadcast event `call`, then removes the channel.
+- `setupCallChannel()` listens on the current user's own private topic `call-<me.id>`.
+- Current outbound calls do not set `broadcast.ack: true`; a resolved `send()` promise is not reliable proof that the server accepted and delivered the event.
+- Direct events: `invite`, `ringing`, `answer`, `decline`, `end`.
+- Group events: `ginvite`, `gdecline`, `gjoined`, `gpresent`, `goffer`, `ganswer`, `gleft`.
+- Group calls are mesh and allow **four participants total** (initiator plus up to three others).
 
-A partial migration that relays only `invite` would leave SDP answers and group signaling on the insecure direct-Broadcast path. Removing the broad INSERT policy before all event paths move would break calls. Therefore the policy cutover must be atomic with full client adoption or use a short, monitored compatibility window.
+See `call-signaling-protocol-matrix.md` for current payloads and handler behavior.
 
-## Verified database facts
+### Current database
 
-- Realtime policy `calls_receive_own`: authenticated SELECT is allowed only when topic is exactly `call-<auth.uid()>` and extension is Broadcast.
-- Realtime policy `calls_send_allowed`: authenticated INSERT permits the user's own topic OR any `call-%` topic when `privacy_blocks(topic UUID, 'hide_calls')` returns false.
-- `public.privacy_blocks(uuid,text)` has no `hide_calls` branch and returns false for that field.
-- The current web client trusts `payload.from` and `payload.fromName` for inbound direct invites and uses `payload.sdp` to establish the peer connection.
+Read-only live schema inspection confirmed:
 
-## Database migration requirements
+- `public.conversations`: primary key `id`; `is_group` and `is_channel` flags.
+- `public.conversation_members`: columns `conversation_id uuid`, `user_id uuid`; composite primary key `(conversation_id, user_id)`; foreign keys to `conversations.id` and `profiles.id`.
+- `public.profiles.hide_calls`: nullable boolean, default false.
+- Realtime provides `realtime.send(payload jsonb, event text, topic text, private boolean)`; it is not SECURITY DEFINER. The Edge Function should publish through the Supabase Realtime client authenticated with a server-only service credential, never expose that credential to Web.
 
-Do not execute until the schema and all client flows have been reviewed.
+### Realtime authorization finding
 
-### 1. Fix privacy helper
+- `calls_receive_own`: authenticated SELECT is allowed only for topic `call-<auth.uid()>` and Broadcast.
+- `calls_send_allowed`: authenticated INSERT permits the user's own topic OR any `call-%` topic when `privacy_blocks(topic UUID, 'hide_calls')` returns false.
+- `public.privacy_blocks(uuid,text)` has no `hide_calls` branch and its EXECUTE ACL does not grant authenticated access.
+- Do not grant authenticated EXECUTE on the generic helper. It accepts arbitrary target/field and could expose other users' privacy flags.
+- Do not classify cross-topic spoofing as confirmed live exploit until the two-account probe is run. The policy/helper combination suggests cross-topic writes may be rejected.
 
-Add a `hide_calls` branch reading `profiles.hide_calls`. Confirm that the column exists and that the setting is actually persisted by the current UI before writing the migration. Test true, false, NULL, unknown field, and missing profile.
+## Required architecture
 
-### 2. Add server-owned call session state
+### Private server-owned tables
 
-Create a private schema table (not exposed via Data API), conceptually:
+Use a private schema not exposed through the public Data API. Prefer normalized participant rows over a UUID array so each member's invite/accept/decline/leave state can be updated atomically.
+
+Conceptual schema (not yet a migration):
 
 ```sql
 private.call_sessions (
-  call_id uuid primary key,
+  id uuid primary key,
   kind text not null check (kind in ('direct', 'group')),
-  conversation_id uuid null,
-  initiator_id uuid not null,
-  participant_ids uuid[] not null,
+  conversation_id uuid null references public.conversations(id),
+  initiator_id uuid not null references auth.users(id),
+  video boolean not null default false,
   status text not null check (status in ('ringing', 'active', 'ended', 'declined', 'expired')),
   created_at timestamptz not null default now(),
-  expires_at timestamptz not null,
-  updated_at timestamptz not null default now()
-)
+  updated_at timestamptz not null default now(),
+  expires_at timestamptz not null
+);
+
+private.call_participants (
+  call_id uuid not null references private.call_sessions(id) on delete cascade,
+  user_id uuid not null references auth.users(id),
+  role text not null check (role in ('initiator', 'participant')),
+  status text not null check (status in ('invited', 'ringing', 'joined', 'declined', 'left')),
+  invited_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  primary key (call_id, user_id)
+);
 ```
 
 Requirements:
 - No client grants; service-role-only access through the Edge Function.
-- Direct call participant list contains exactly initiator and validated recipient.
-- Group list is derived from current `conversation_members`, not accepted from client input; enforce current product limit (currently up to four peers) and group type.
-- State transitions are conditional updates to prevent replay and race conditions.
-- Expire ringing sessions; cap active sessions per user.
-- Do not persist SDP or media payloads in the database.
+- Do not store SDP, ICE candidates, or media payloads in these tables.
+- Direct session has exactly two participants.
+- Group session participant list is derived from current `conversation_members`, not accepted from client input. Enforce four participants total.
+- Group conversation must be `is_group = true` and `is_channel = false`; initiator must be a current member.
+- Use conditional updates / row locks for transitions, expiry, and concurrent duplicate requests.
+- Expire ringing sessions and cap active sessions per user.
 
-### 3. Persistent rate limit
+### Privacy and membership checks
 
-Use a private rate-limit table or an atomic SQL RPC, not Edge Function memory. Rate-limit by authenticated sender and recipient; include a global per-sender ceiling for group invitations. Ensure concurrent requests cannot bypass limits.
+- Read `profiles.hide_calls` on the server when creating direct and group invitations. Treat true as blocked; decide and test null behavior explicitly (recommended fail closed only if product's existing semantics intend null as enabled; current column default is false).
+- Also enforce the existing block relationship check used by the app. Inspect its exact authoritative table/RPC before coding; do not assume contacts alone represent blocks.
+- For group invitations, query `conversation_members` by `conversation_id`; never accept a client `members` list.
+- Re-check membership before accepting a new participant and before relaying every group SDP exchange. Removed members must not continue signaling.
+- Do not reveal whether a target exists or has blocked calls; use generic authorization errors.
 
 ## Edge Function contract
 
 Function name: `call-signaling`, JWT verification enabled.
 
-Request body (strict schema; no arbitrary passthrough):
+Strict request envelope:
 
-- `action`: allowlisted event name.
+- `action`: allowlisted event.
 - `call_id`: UUID for follow-up events.
-- `to`: UUID only for starting a direct call.
+- `to`: UUID only for starting a direct call or for an explicit peer-to-peer signal within a verified group session.
 - `conversation_id`: UUID only for starting a group call.
-- `video`: boolean only for invite.
-- `sdp`: object with `type` in offer/answer and bounded string `sdp`; reject oversized bodies.
-- Group-specific target/member data is never accepted as authoritative client input.
+- `video`: boolean only on call creation.
+- `sdp`: object with `type` in `offer|answer` and bounded `sdp` string only on offer/answer events.
+- Reject unknown fields and oversized request bodies.
 
 Server behavior:
 1. Resolve caller using Auth `getUser(accessToken)`; never trust JSON sender IDs.
-2. Validate target membership and privacy setting.
-3. For `invite`, create a server-owned session and derive sender identity/name from Auth/profile.
-4. For follow-up events, load the session and verify caller is a participant, recipient is another participant, session is not expired, and transition is allowed.
-5. For group events, verify the conversation membership still matches the session; reject removed members.
-6. Send Broadcast using service credentials only to the intended participant topic(s).
-7. Never echo a client-provided `from` or `fromName`; server authors those fields.
-8. Return generic authorization errors; do not reveal whether a target exists or has blocked calls.
+2. Start direct session: validate recipient, privacy/block rules, create session and participants, derive sender name from profile.
+3. Start group session: validate group conversation, derive member set from DB, enforce max four total, validate privacy for each recipient, create session/participant rows.
+4. Follow-up: lock session/participant rows, verify caller and recipient roles, expiry, state transition, and current group membership.
+5. Derive recipient topic server-side as `call-<recipient UUID>`; never accept arbitrary topic strings.
+6. Publish only to the intended participant topic using a server-only service credential. Emit the legacy Broadcast envelope `event: 'call'` and legacy payload shape while migrating Web.
+7. Reconstruct `from` and `fromName` from authenticated identity/profile. Never forward client-supplied values.
+8. Return generic authorization errors; do not expose target existence or privacy state.
+9. Use persistent/shared rate limits by sender, recipient, conversation, and event type; never rely on in-memory Edge Function counters.
 
-Use the project's pinned Supabase JS version if one exists. If no version is pinned in the Edge Function setup, pin it before adding a new dependency.
+### Legal transitions
+
+Direct:
+- `invite`: create session; caller is initiator, callee becomes invited/ringing.
+- `ringing`: only callee, only while pending.
+- `answer`: only callee, only while pending; transition to active.
+- `decline`: only callee, only while pending; terminal declined.
+- `end`: either participant; terminal ended; idempotent.
+
+Group:
+- `ginvite`: initiator creates session; DB-derived participants become invited.
+- `gdecline`: only invited recipient; participant becomes declined.
+- `gjoined`: only invited participant; transition to joined.
+- `gpresent`: only another joined participant in same active group session.
+- `goffer`: only joined participant to another joined participant; verify peer relationship.
+- `ganswer`: only the intended peer participant with a matching pending offer.
+- `gleft`: only joined participant; mark left; idempotent.
+
+The relay must validate offer/answer ordering per peer pair, not only session-wide status. Duplicate and replayed terminal events must not reopen sessions.
 
 ## Client changes
 
-- Replace `sendCall(uid, payload)` with a typed `functions.invoke('call-signaling', ...)` wrapper.
-- Convert every direct and group event path; no remaining direct outbound Broadcast calls.
-- Continue subscribing to `call-<my UID>` for inbound Broadcast.
+- Replace the outbound body of `sendCall(uid, payload)` with a typed `functions.invoke('call-signaling', ...)` wrapper.
+- Convert every direct and group event path. No remaining client-originated Broadcast INSERT for call signaling after cutover.
+- Continue listening to the user's own `call-<my UID>` topic during compatibility migration.
 - Validate inbound event schema and active call/session IDs before applying SDP.
 - Treat sender ID/name as server-authored, not client proof.
-- Keep ICE gathering, `RTCPeerConnection`, codecs, TURN and media setup unchanged in this phase.
+- Preserve ICE gathering, `RTCPeerConnection`, codecs, TURN and media setup unchanged in this phase.
 
 ## Cutover order
 
-1. Confirm `profiles.hide_calls` exists and inspect current group event names/payloads.
-2. Implement migration and private RPC/table in a disposable Supabase branch.
-3. Implement Edge Function and Deno tests for schema validation/state transitions.
-4. Add integration tests for direct and group calls.
-5. Deploy function to non-production and test with two or more accounts/devices.
+1. Run `call-signaling-live-test-runbook.md` with two dedicated authenticated accounts. Record subscription status, send acknowledgement and actual receiver delivery.
+2. Inspect exact authoritative block relation and current group conversation semantics.
+3. Implement SQL migration and Edge Function on a disposable Supabase development branch, not production.
+4. Add unit tests for input validation and transition matrix; add integration tests for direct and group signaling.
+5. Deploy function only to non-production and test with two or more accounts/devices.
 6. Update Web client to route every outbound event through relay.
 7. Verify no remaining direct outbound Broadcast send call exists.
-8. Only then replace `calls_send_allowed` with a receive-only-safe policy / remove direct INSERT.
+8. Only then prepare a separate SQL migration to remove/restrict direct client INSERT. Review and approve it independently; do not combine with unrelated RLS cleanup.
 9. Verify RLS, logs, Advisors, and full call regression suite.
 10. Port the same contract to Android.
 
 ## Required tests
 
 - Sender identity spoofing (`from`, `fromName`) is ignored/rejected.
-- Direct call recipient not found, blocked, or hide_calls=true: generic rejection.
+- Direct target not found, blocked, or `hide_calls=true`: generic rejection.
 - User outside a call session cannot send answer/end/ringing.
-- A session participant cannot send an event to a nonparticipant.
-- Expired, declined, ended, and replayed call IDs are rejected.
-- Concurrent duplicate invites do not create multiple active sessions.
-- Group initiator must be a current member of a group conversation.
-- Group recipient list is server-derived; forged participant IDs are rejected.
+- A session participant cannot signal a nonparticipant.
+- Group initiator cannot inject a user into `members`, omit a real member, or exceed four total participants.
+- Non-member cannot create or join a group call by forging `conversation_id`.
+- Nonparticipant cannot send `gjoined`, `goffer`, `ganswer`, or `gleft`.
 - Member removed during a call cannot continue signaling.
-- SDP type mismatch and oversized SDP are rejected.
+- Replayed, expired, duplicate, and out-of-order signals are rejected or handled idempotently.
+- `hide_calls` and block settings are enforced server-side.
+- SDP type mismatch, invalid JSON shape, and oversized SDP are rejected.
 - Rate limits hold under concurrent requests.
-- Both Web and Android can subscribe to their own private receive topic.
+- Web and Android can subscribe to their own private receive topic.
 - Direct audio/video and group calls work with current TURN settings.
 - No service-role key appears in client bundles, logs, or responses.
 
 ## Explicit non-goals
 
-No production change, deploy, TURN change, media encryption change, or client cutover is included in this blueprint. The current Realtime policies remain active until the complete relay is deployed and verified.
+No production change, deploy, TURN change, media encryption change, or client cutover is included. Current Realtime policies remain active until the complete relay is deployed and verified.
 
+## Current decision
 
-## ACL verification correction (2026-12-04)
-
-Do not treat arbitrary cross-topic spoofing as a confirmed live exploit yet. The live ACL for `public.privacy_blocks(uuid,text)` grants EXECUTE to `service_role` only; authenticated cannot execute it. The current INSERT policy calls this function for cross-topic writes, so such writes should be rejected under ordinary RLS evaluation. Confirm with a two-user integration test. The `profiles.hide_calls` column exists as nullable boolean, but the helper has no matching branch. Avoid granting EXECUTE on the generic helper to authenticated: it accepts arbitrary target/field and could expose other users' privacy flags. Prefer a narrowly scoped server-side relay and a dedicated authorization path.
+The protocol and database membership keys are now inventoried. The two-account runtime probe is still pending. Do not write or apply the migration, deploy the Edge Function, or remove the current client INSERT policy until that probe and a non-production end-to-end relay test are complete.
