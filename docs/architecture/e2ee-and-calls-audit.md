@@ -209,3 +209,17 @@ WebRTC использует стандартный защищённый тран
 The earlier conclusion that `calls_send_allowed` currently permits arbitrary cross-user Broadcast writes was too strong and is corrected here. Live database ACL inspection shows `public.privacy_blocks(uuid,text)` is executable by `service_role` only; `authenticated` and `anon` do not have EXECUTE. Since the policy invokes this function for cross-topic writes, authenticated cross-topic INSERTs are expected to fail with a function permission error (unless Realtime evaluates this policy under a different effective role; that must be confirmed by an integration test). The same-topic OR branch may short-circuit and permit writing to one's own topic. Therefore arbitrary spoofed invitations are **not confirmed as currently exploitable**. The confirmed issues are: the helper omits `hide_calls`, the policy depends on a function unavailable to authenticated, and the client trusts payload identity if an event is delivered. The relay remains the correct target architecture, but severity/exploitability must be validated before classifying this as a live spoofing vulnerability.
 
 Live column check confirms `profiles.hide_calls` exists and is nullable boolean. Live ACL check: authenticated_can_execute=false, anon_can_execute=false, service_role_can_execute=true.
+
+
+## Follow-up: live Realtime test design and client privacy preflight (2026-12-04)
+
+A further read-only check found that authenticated `profiles` SELECT is restricted to the caller's own row (`id = auth.uid()`). The Web helper `peerBlocks(uid, field)` nevertheless selects another user's `profiles.hide_calls`; it catches errors and returns false. Therefore the client-side `hide_calls` preflight is confirmed fail-open under the live RLS policy. The owner can update their own `hide_calls` field, so the setting may persist while the caller cannot reliably read it. End-to-end impact still depends on the Realtime publish authorization result.
+
+The previous two-account runbook was corrected: a sender's channel join may be authorized by either SELECT or INSERT permission, so subscribing to another user's topic does not isolate those permissions. The runbook now uses Supabase's documented no-subscribe REST Broadcast send path to test INSERT authorization independently, while the recipient separately subscribes to their own topic to verify delivery.
+
+Additional artifacts:
+- [call-signaling-live-test-runbook.md](./call-signaling-live-test-runbook.md)
+- [call-signaling-protocol-matrix.md](./call-signaling-protocol-matrix.md)
+- [call-signaling-implementation-blueprint.md](./call-signaling-implementation-blueprint.md)
+
+The live two-account test has not yet been executed. No production schema, RLS policy, Auth setting, TURN configuration, Edge Function, or deployed client was changed.
