@@ -79,7 +79,7 @@ Requirements:
 ### Privacy and membership checks
 
 - Read `profiles.hide_calls` on the server when creating direct and group invitations. Treat true as blocked; decide and test null behavior explicitly (recommended fail closed only if product's existing semantics intend null as enabled; current column default is false).
-- Also enforce the existing block relationship check used by the app. Inspect its exact authoritative table/RPC before coding; do not assume contacts alone represent blocks.
+- The current web helper named `peerBlocks(uid, field)` only reads the target profile's boolean privacy field; it is not a user-block check. Read-only schema search found `contacts` and `privacy_rules`, but no end-user block table/field. Do not invent a block relation. If Moonlit has a separate block feature outside this schema, identify its authoritative source before adding that rule.
 - For group invitations, query `conversation_members` by `conversation_id`; never accept a client `members` list.
 - Re-check membership before accepting a new participant and before relaying every group SDP exchange. Removed members must not continue signaling.
 - Do not reveal whether a target exists or has blocked calls; use generic authorization errors.
@@ -154,7 +154,7 @@ The relay must validate offer/answer ordering per peer pair, not only session-wi
 ## Required tests
 
 - Sender identity spoofing (`from`, `fromName`) is ignored/rejected.
-- Direct target not found, blocked, or `hide_calls=true`: generic rejection.
+- Direct target not found or `hide_calls=true`: generic rejection. No end-user block relation was identified in the current schema, so do not claim block enforcement exists until a source is found.
 - User outside a call session cannot send answer/end/ringing.
 - A session participant cannot signal a nonparticipant.
 - Group initiator cannot inject a user into `members`, omit a real member, or exceed four total participants.
