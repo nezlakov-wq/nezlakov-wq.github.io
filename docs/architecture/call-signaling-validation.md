@@ -4,8 +4,8 @@ This folder contains a pure request-envelope validator for the planned call-sign
 
 ## What it does
 
-- Accepts only the 12 currently inventoried direct/group event names.
-- Enforces event-specific required fields and rejects unknown fields.
+- Accepts only the 12 currently inventoried direct/group event names, preserving the client-generated call ID for session binding.
+- Enforces event-specific required fields (including call_id on session creation) and rejects unknown fields.
 - Validates UUID-shaped identifiers and boolean video flags.
 - Requires SDP offer/answer type to match the event.
 - Caps SDP at 12 KiB and the full UTF-8 request body at 16 KiB.
