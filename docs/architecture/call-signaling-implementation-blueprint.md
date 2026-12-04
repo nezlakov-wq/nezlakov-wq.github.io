@@ -1,6 +1,6 @@
 # Call signaling relay — implementation blueprint
 
-**Status:** design only; no migration or Edge Function deployed.
+**Status:** design plus isolated request validator/tests prepared; no relay Edge Function, migration, or deployment.
 **Scope:** direct and group WebRTC signaling; preserve current WebRTC/ICE behavior.
 
 ## Source and live schema facts checked (2026-12-04)
@@ -93,7 +93,7 @@ Function name: `call-signaling`, JWT verification enabled.
 Strict request envelope:
 
 - `action`: allowlisted event.
-- `call_id`: UUID for follow-up events.
+- `call_id`: UUID on session creation and follow-up events. Preserve the current client's generated UUID for compatibility, but bind it to the authenticated initiator in the database; it is an identifier, never proof of identity.
 - `to`: UUID only for starting a direct call or for an explicit peer-to-peer signal within a verified group session.
 - `conversation_id`: UUID only for starting a group call.
 - `video`: boolean only on call creation.
@@ -131,7 +131,7 @@ Group:
 
 The relay must validate offer/answer ordering per peer pair, not only session-wide status. Duplicate and replayed terminal events must not reopen sessions.
 
-## Client changes
+### Prepared request validator (not an authorization layer)\n\nThe branch now contains `supabase/functions/_shared/call-signaling-validation.ts` and Deno tests at `supabase/functions/tests/call-signaling/validation.test.ts`. The pure parser allowlists the 12 direct/group actions, requires the event-specific fields (including the existing client-generated `call_id` on `invite` and `ginvite`), rejects unknown fields such as client-supplied `from`/`fromName`/ `members`, validates UUIDs and SDP offer/answer type, and caps SDP/body sizes. It does not authenticate, authorize, check privacy/membership/state, rate-limit, or publish. The relay must do those checks independently.\n\nThe Deno test file contains eight test groups. A local Node 22 harness using a small `Deno.test` shim passed all eight groups; the Deno CLI itself was not available in the execution environment, so run the documented `deno test` command before merging.\n\n## Client changes
 
 - Replace the outbound body of `sendCall(uid, payload)` with a typed `functions.invoke('call-signaling', ...)` wrapper.
 - Convert every direct and group event path. No remaining client-originated Broadcast INSERT for call signaling after cutover.
