@@ -121,3 +121,8 @@ The relay can therefore derive the participant list with a membership query on `
 ## Privacy check currently used by the Web client
 
 The current helper `peerBlocks(uid, field)` is a misleadingly named privacy lookup: it reads only `profiles.<field>` and returns its boolean value. The direct-call entry point uses it for `hide_calls`. It does not check a user-to-user block list. A read-only schema search found `contacts` and `privacy_rules` (the latter currently contains per-viewer `hide_avatar` and `hide_gifts` fields), but no end-user block table or block flag. The relay should enforce `profiles.hide_calls`; it must not pretend that `contacts` is a block list.
+
+
+## Confirmed `hide_calls` preflight limitation
+
+The live `profiles` SELECT policy for authenticated users is `id = auth.uid()` only. However, the Web helper `peerBlocks(uid, field)` selects `profiles.<field>` for the other user's UUID, then catches errors and returns false. Therefore its `hide_calls` check fails open under the inspected RLS policy. The owner's `hide_calls` setting can be updated on their own row (authenticated column UPDATE privilege and own-row UPDATE policy are present), but the caller-side preflight cannot reliably read another user's setting. Server-side relay enforcement must read the flag with server credentials. This is a confirmed code/RLS mismatch; whether it is exploitable end-to-end depends on the still-pending Realtime publish test.
