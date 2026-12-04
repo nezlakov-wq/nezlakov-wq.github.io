@@ -113,3 +113,48 @@
 - Есть ли уже согласованный формат E2EE и перенос ключей между устройствами.
 
 До подтверждения этих пунктов не создавать новые таблицы и не менять существующие policies.
+
+
+## 7. Подтверждённое соответствие текущей Supabase-схеме
+
+По read-only инвентаризации backend (см. `backend-inventory.md`) логические сущности отображаются на реальные таблицы так:
+
+| Логическая сущность | Реальная таблица / механизм |
+|---|---|
+| Profile | `public.profiles` |
+| Chat | `public.conversations` |
+| Chat membership | `public.conversation_members` |
+| Message | `public.messages` |
+| Contact | `public.contacts` |
+| Story | `public.stories` |
+| User/device key | `public.user_keys`, `public.user_devices` |
+| Group key | `public.group_keys` |
+| Push subscription | `public.push_subscriptions` (схема Web Push; Android FCM token — отдельная интеграция) |
+| Payment | `public.payments` |
+| Balance history | `public.token_ledger` |
+| Plus entitlement | `public.profiles.plus_until` |
+| Gift catalog | `public.gifts` |
+| Gift release | `public.gift_releases`, `public.gift_release_items` |
+| Owned gift instance | `public.gift_release_instances` |
+| Media | Supabase Storage buckets: `avatars`, `chat-media`, `story-media`, `report-evidence`, `animation` |
+
+### Подтверждённые server-side operations
+
+Это существующие RPC/Edge Function names, не новые URL endpoints:
+
+- Чаты/участники: `add_conversation_member`, `join_public_channel`, `mark_read`.
+- Подарки: `send_gift`, `limited_release_purchase`, `limited_release_purchase_self`, `limited_release_my_instances`.
+- Платежи: Edge Functions `yookassa-create` и `yookassa-webhook`; внутренние RPC `reserve_yookassa_checkout`, `complete_yookassa_checkout`, `settle_yookassa_payment`.
+- Публичные профили: `get_public_profiles`, `get_public_profile_details`.
+- Push: Edge Function `push` с серверным shared-secret, не клиентский API для произвольных вызовов.
+
+Перед Android-клиентом необходимо проверить сигнатуры и поведение каждого вызываемого RPC, а не создавать одноимённые новые endpoints автоматически.
+
+### Точечные замечания по контрактам
+
+- В реальной `messages` таблице сейчас нет отдельного `client_message_id`; не реализовывать idempotency сообщений на клиенте как будто поле уже существует. Спроектировать её отдельно с миграцией и тестами, если она нужна.
+- Статусы read/listened хранятся как UUID-массивы `read_by` и `listened_by`; новые клиенты должны сохранить совместимость либо согласовать отдельную модель статусов.
+- В `messages` есть `key_version`, но wire-format шифрования должен быть описан отдельно.
+- `push_subscriptions` содержит web push `endpoint`, `p256dh`, `auth`; Android FCM требует отдельной модели регистрации устройства или расширения после проверки существующих клиентских потоков.
+- `profiles.plus_until` — фактическое поле срока Plus. Не создавать отдельную таблицу entitlement без доказанной необходимости.
+- `group_keys` не вернул primary key в schema introspection; выяснить фактические уникальные индексы перед использованием upsert.
