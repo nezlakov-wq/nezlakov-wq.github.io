@@ -39,7 +39,7 @@ Wait until the listener reports `SUBSCRIBED`.
 
 ## 2. Test same-topic send as account A
 
-In A's console, replace `A_UUID` with the UUID shown by `me.id` in A's own console:
+In A's console, run this control test against A's own topic:
 
 ```js
 (async () => {
