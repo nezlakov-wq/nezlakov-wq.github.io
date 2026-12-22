@@ -3548,13 +3548,25 @@ async function resendRegCode() {
   if (!pendingReg) return authErr('Начни регистрацию заново');
   if (Date.now() < resendUntil) return;
   const captchaToken = getCaptchaToken();
-  if (!captchaToken) return authErr('Подтвердите, что вы не робот, и попробуйте снова');
+  if (!captchaToken) return authErr(window.turnstile ? 'Подтвердите, что вы не робот, и попробуйте снова' : 'Капча ещё загружается. Подождите несколько секунд.');
   resendUntil = Date.now() + 60000;
   renderResendBtn();
   if (!resendTimer) resendTimer = setInterval(renderResendBtn, 1000);
-  const { error } = await sb.auth.resend({ type: 'signup', email: pendingReg.email, options: { captchaToken } });
-  resetCaptcha();
-  authErr(error ? 'Не удалось отправить: ' + error.message : 'Письмо отправлено ещё раз');
+  try {
+    const { error } = await sb.auth.resend({ type: 'signup', email: pendingReg.email, options: { captchaToken } });
+    authErr(error ? 'Не удалось отправить: ' + error.message : 'Письмо отправлено ещё раз');
+    if (error) {
+      resendUntil = 0;
+      renderResendBtn();
+    }
+  } catch (e) {
+    resendUntil = 0;
+    renderResendBtn();
+    console.error('Signup email resend failed:', e);
+    authErr('Не удалось отправить письмо: ' + (e?.message || 'проверьте соединение'));
+  } finally {
+    resetCaptcha();
+  }
 }
 // Вход через Google/Apple: после возврата со страницы провайдера init() создаст профиль и попросит пароль шифрования
 let oauthInProgress = false;
@@ -4659,10 +4671,20 @@ async function forgotPassword() {
   const email = document.getElementById('loginEmail').value.trim();
   if (!email) return authErr('Сначала введи email выше');
   const resetCap = getCaptchaToken('tsLogin');
-  if (!resetCap) return authErr('Подтвердите, что вы не робот');
-  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname, captchaToken: resetCap });
-  resetCaptcha('tsLogin');
-  authErr(error ? 'Ошибка: ' + error.message : 'Письмо для сброса пароля отправлено');
+  if (!resetCap) return authErr(window.turnstile ? 'Подтвердите, что вы не робот' : 'Капча ещё загружается. Подождите несколько секунд.');
+  authErr('');
+  try {
+    const { error } = await sb.auth.resetPasswordForEmail(email, {
+      redirectTo: location.origin + location.pathname,
+      captchaToken: resetCap
+    });
+    authErr(error ? 'Ошибка: ' + error.message : 'Письмо для сброса пароля отправлено');
+  } catch (e) {
+    console.error('Password recovery failed:', e);
+    authErr('Не удалось отправить письмо: ' + (e?.message || 'проверьте соединение'));
+  } finally {
+    resetCaptcha('tsLogin');
+  }
 }
 // После перехода по ссылке из письма: задаём новый пароль входа
 function newPasswordFlow() {
