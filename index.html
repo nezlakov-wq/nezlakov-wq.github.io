@@ -3389,32 +3389,65 @@ function authErr(msg) {
 async function login() {
   const email = document.getElementById('loginEmail').value.trim();
   const pass = document.getElementById('loginPass').value;
-  if(!email||!pass) return authErr('Заполни все поля');
+  if (!email || !pass) return authErr('Заполни все поля');
+
   const btn = document.querySelector('#loginForm .auth-btn');
-  btn.disabled = true; btn.textContent = 'Входим…';
-  const loginCaptcha = getCaptchaToken('tsLogin');
-  if (!loginCaptcha) return authErr('Подтвердите, что вы не робот');
-  const { data, error } = await sb.auth.signInWithPassword({ email, password: pass, options: { captchaToken: loginCaptcha } });
-  resetCaptcha('tsLogin');
-  btn.disabled = false; btn.textContent = 'Войти';
-  if(error) return authErr(error.message);
-  if (!(await ensureProfile(data.user))) return;
-  try { await setupKeys(data.user, pass); }
-  catch (e) {
-    if (e.message !== 'bad_password') return authErr('Ошибка ключей: ' + (e?.message || e));
-    if (!confirm('Ключ шифрования не открывается этим паролем. Если пароль меняли или забыли, можно создать новые ключи. Старые сообщения станут нечитаемыми. Создать новые ключи?')) {
-      await sb.auth.signOut();
-      return authErr('Вход отменён');
+  if (!btn || btn.disabled) return;
+  const oldLabel = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Входим…';
+  authErr('');
+
+  try {
+    const loginCaptcha = getCaptchaToken('tsLogin');
+    if (!loginCaptcha) {
+      authErr(window.turnstile
+        ? 'Подтвердите, что вы не робот'
+        : 'Капча ещё загружается. Подождите несколько секунд и попробуйте снова.');
+      return;
     }
-    try { await resetKeys(data.user, pass); }
-    catch (e2) { return authErr('Ошибка ключей: ' + (e2?.message || e2)); }
+
+    const { data, error } = await sb.auth.signInWithPassword({
+      email,
+      password: pass,
+      options: { captchaToken: loginCaptcha }
+    });
+    resetCaptcha('tsLogin');
+    if (error) return authErr(error.message);
+    if (!data?.user) return authErr('Не удалось получить аккаунт. Попробуйте ещё раз.');
+    if (!(await ensureProfile(data.user))) return;
+
+    try {
+      await setupKeys(data.user, pass);
+    } catch (e) {
+      if (e.message !== 'bad_password') {
+        return authErr('Ошибка ключей: ' + (e?.message || e));
+      }
+      if (!confirm('Ключ шифрования не открывается этим паролем. Если пароль меняли или забыли, можно создать новые ключи. Старые сообщения станут нечитаемыми. Создать новые ключи?')) {
+        await sb.auth.signOut();
+        return authErr('Вход отменён');
+      }
+      try {
+        await resetKeys(data.user, pass);
+      } catch (e2) {
+        return authErr('Ошибка ключей: ' + (e2?.message || e2));
+      }
+    }
+
+    await loadMe(data.user.id);
+    if (await checkBanGate(data.user.id)) return;
+    showApp();
+    setTimeout(() => { syncOwnWraps(); syncOwnGroupKeys(); }, 4000);
+    setTimeout(() => staffSecurityCheck().catch(() => {}), 1500);
+    startBanWatch(data.user.id);
+  } catch (e) {
+    console.error('Moonlit login failed:', e);
+    authErr('Не удалось войти: ' + (e?.message || 'проверьте соединение и попробуйте ещё раз'));
+  } finally {
+    resetCaptcha('tsLogin');
+    btn.disabled = false;
+    btn.textContent = oldLabel || 'Войти';
   }
-  await loadMe(data.user.id);
-  if (await checkBanGate(data.user.id)) return;
-  showApp();
-  setTimeout(() => { syncOwnWraps(); syncOwnGroupKeys(); }, 4000);
-  setTimeout(() => staffSecurityCheck().catch(() => {}), 1500);
-  startBanWatch(data.user.id);
 }
 // Ожидание с таймаутом: если сервер или капча зависли, кнопка не остаётся в «Создаём…»
 function withTimeout(promise, ms = 15000) {
